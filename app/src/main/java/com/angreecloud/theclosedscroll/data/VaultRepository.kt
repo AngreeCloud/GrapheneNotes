@@ -18,6 +18,7 @@ class VaultRepository(context: Context) {
     private val vaultFile = File(context.filesDir, "vault.json")
     private val notesDir = File(context.filesDir, "notes").apply { mkdirs() }
     private var masterKey: ByteArray? = null
+    private val secureRandom = java.security.SecureRandom()
 
     fun hasVault(): Boolean = synchronized(this) { vaultFile.exists() }
 
@@ -121,7 +122,37 @@ class VaultRepository(context: Context) {
 
     @Synchronized
     fun deleteNote(note: Note) {
-        File(notesDir, "${note.id}.enc").delete()
+        val file = File(notesDir, "${note.id}.enc")
+        val tmp = File(notesDir, "${note.id}.enc.tmp")
+        overwriteAndDelete(file)
+        tmp.delete()
+    }
+
+    /**
+     * Best-effort overwrite before delete. On flash storage the controller may keep
+     * old blocks, so the real guarantee is crypto-shredding: the per-note key lives
+     * inside this file and is overwritten with it.
+     */
+    private fun overwriteAndDelete(file: File) {
+        if (!file.exists()) return
+        val length = file.length()
+        if (length > 0) {
+            repeat(3) {
+                java.io.FileOutputStream(file, false).use { out ->
+                    val buffer = ByteArray(8192)
+                    var remaining = length
+                    while (remaining > 0) {
+                        secureRandom.nextBytes(buffer)
+                        val count = minOf(buffer.size.toLong(), remaining).toInt()
+                        out.write(buffer, 0, count)
+                        remaining -= count
+                    }
+                    out.flush()
+                    out.fd.sync()
+                }
+            }
+        }
+        file.delete()
     }
 
     private fun writeAtomic(target: File, content: String) {

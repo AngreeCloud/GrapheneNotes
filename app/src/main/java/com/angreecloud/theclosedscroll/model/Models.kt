@@ -9,17 +9,20 @@ data class Note(
     val folder: String,
     val edited: String,
 ) {
+    val plainBody: String
+        get() = body
+            .replace(Regex("<[^>]*>"), " ")
+            .replace("&nbsp;", " ")
+            .replace("&amp;", "&")
+            .replace("&lt;", "<")
+            .replace("&gt;", ">")
+            .replace("&quot;", "\"")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+
     val preview: String
         get() {
-            val plain = body
-                .replace(Regex("<[^>]*>"), " ")
-                .replace("&nbsp;", " ")
-                .replace("&amp;", "&")
-                .replace("&lt;", "<")
-                .replace("&gt;", ">")
-                .replace("&quot;", "\"")
-                .replace(Regex("\\s+"), " ")
-                .trim()
+            val plain = plainBody
             return if (plain.length > 80) plain.take(80).trimEnd() + "…" else plain
         }
 }
