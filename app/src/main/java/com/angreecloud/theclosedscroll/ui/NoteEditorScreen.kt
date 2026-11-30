@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -29,54 +30,84 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.angreecloud.theclosedscroll.model.Note
+import com.mohamedrejeb.richeditor.model.HeadingStyle
+import com.mohamedrejeb.richeditor.model.RichTextState
+import com.mohamedrejeb.richeditor.model.rememberRichTextState
+import com.mohamedrejeb.richeditor.ui.material3.RichTextEditor
+import com.mohamedrejeb.richeditor.ui.material3.RichTextEditorDefaults
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NoteEditorScreen(
     note: Note,
     onBack: () -> Unit,
     onChange: (Note) -> Unit,
 ) {
+    val richTextState = rememberRichTextState()
     var title by remember(note.id) { mutableStateOf(note.title) }
-    var body by remember(note.id) {
-        mutableStateOf(TextFieldValue(note.body, selection = TextRange(note.body.length)))
-    }
+    val latestNote by rememberUpdatedState(note)
+    val latestTitle by rememberUpdatedState(title)
     val titleFocus = remember { FocusRequester() }
     val bodyFocus = remember { FocusRequester() }
 
+    fun now(): String = LocalTime.now().format(timeFormatter)
+
     fun push() {
         onChange(
-            note.copy(
-                title = title,
-                body = body.text,
-                edited = LocalTime.now().format(timeFormatter),
+            latestNote.copy(
+                title = latestTitle,
+                body = richTextState.toHtml(),
+                edited = now(),
             ),
         )
     }
 
     LaunchedEffect(note.id) {
+        richTextState.setHtml(note.body)
+    }
+
+    LaunchedEffect(richTextState, note.id) {
+        snapshotFlow { richTextState.annotatedString.text }
+            .drop(1)
+            .collect {
+                onChange(
+                    latestNote.copy(
+                        title = latestTitle,
+                        body = richTextState.toHtml(),
+                        edited = now(),
+                    ),
+                )
+            }
+    }
+
+    LaunchedEffect(note.id) {
         delay(250)
         runCatching {
-            if (title.isBlank() && body.text.isBlank()) {
+            if (title.isBlank() && note.body.isBlank()) {
                 titleFocus.requestFocus()
             } else {
                 bodyFocus.requestFocus()
@@ -110,7 +141,7 @@ fun NoteEditorScreen(
             )
             Spacer(Modifier.weight(1f))
             Text(
-                text = "${wordCount(body.text)} words",
+                text = "${wordCount(richTextState.annotatedString.text)} words",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -122,7 +153,13 @@ fun NoteEditorScreen(
             value = title,
             onValueChange = {
                 title = it
-                push()
+                onChange(
+                    latestNote.copy(
+                        title = it,
+                        body = richTextState.toHtml(),
+                        edited = now(),
+                    ),
+                )
             },
             textStyle = TextStyle(
                 fontFamily = FontFamily.Serif,
@@ -154,48 +191,49 @@ fun NoteEditorScreen(
 
         Spacer(Modifier.height(14.dp))
 
-        BasicTextField(
-            value = body,
-            onValueChange = {
-                body = it
-                push()
-            },
+        RichTextEditor(
+            state = richTextState,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .focusRequester(bodyFocus),
             textStyle = TextStyle(
                 fontFamily = FontFamily.Serif,
                 fontSize = 17.sp,
                 lineHeight = 28.sp,
                 color = MaterialTheme.colorScheme.onBackground,
             ),
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .focusRequester(bodyFocus),
-            decorationBox = { inner ->
-                if (body.text.isEmpty()) {
-                    Text(
-                        text = "Start writing…",
-                        style = TextStyle(
-                            fontFamily = FontFamily.Serif,
-                            fontSize = 17.sp,
-                            lineHeight = 28.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                        ),
-                    )
-                }
-                inner()
+            placeholder = {
+                Text(
+                    text = "Start writing…",
+                    style = TextStyle(
+                        fontFamily = FontFamily.Serif,
+                        fontSize = 17.sp,
+                        lineHeight = 28.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                    ),
+                )
             },
+            colors = RichTextEditorDefaults.richTextEditorColors(
+                textColor = MaterialTheme.colorScheme.onBackground,
+                containerColor = Color.Transparent,
+                cursorColor = MaterialTheme.colorScheme.primary,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+                disabledIndicatorColor = Color.Transparent,
+                errorIndicatorColor = Color.Transparent,
+                placeholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+            ),
+            shape = RoundedCornerShape(0.dp),
+            contentPadding = PaddingValues(0.dp),
         )
 
-        FormattingBar { transform ->
-            body = transform(body)
-            push()
-        }
+        FormattingBar(state = richTextState)
     }
 }
 
 @Composable
-private fun FormattingBar(onTransform: ((TextFieldValue) -> TextFieldValue) -> Unit) {
+private fun FormattingBar(state: RichTextState) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceVariant,
         shape = RoundedCornerShape(16.dp),
@@ -210,16 +248,21 @@ private fun FormattingBar(onTransform: ((TextFieldValue) -> TextFieldValue) -> U
                 .horizontalScroll(rememberScrollState())
                 .padding(horizontal = 6.dp, vertical = 2.dp),
         ) {
-            FormatButton("B", bold = true) { onTransform { it.wrap("**") } }
-            FormatButton("I", italic = true) { onTransform { it.wrap("*") } }
-            FormatButton("S") { onTransform { it.wrap("~~") } }
-            FormatButton("•") { onTransform { it.linePrefix("- ") } }
-            FormatButton("1.") { onTransform { it.linePrefix("1. ") } }
-            FormatButton("❝") { onTransform { it.linePrefix("> ") } }
-            FormatButton("H") { onTransform { it.linePrefix("## ") } }
-            FormatButton("▦") {
-                onTransform { it.insert("\n| A | B |\n| --- | --- |\n|  |  |\n") }
+            FormatButton("B", bold = true) {
+                state.toggleSpanStyle(SpanStyle(fontWeight = FontWeight.Bold))
             }
+            FormatButton("I", italic = true) {
+                state.toggleSpanStyle(SpanStyle(fontStyle = FontStyle.Italic))
+            }
+            FormatButton("S") {
+                state.toggleSpanStyle(SpanStyle(textDecoration = TextDecoration.LineThrough))
+            }
+            FormatButton("•") { state.toggleUnorderedList() }
+            FormatButton("1.") { state.toggleOrderedList() }
+            FormatButton("H1") { state.setHeadingStyle(HeadingStyle.H1) }
+            FormatButton("H2") { state.setHeadingStyle(HeadingStyle.H2) }
+            FormatButton("¶") { state.setHeadingStyle(HeadingStyle.Normal) }
+            FormatButton("</>") { state.toggleCodeSpan() }
         }
     }
 }
@@ -248,44 +291,4 @@ private fun wordCount(text: String): Int {
     val trimmed = text.trim()
     if (trimmed.isEmpty()) return 0
     return trimmed.split(Regex("\\s+")).count { it.isNotEmpty() }
-}
-
-private fun TextFieldValue.wrap(marker: String): TextFieldValue {
-    val start = selection.min
-    val end = selection.max
-    val selected = text.substring(start, end)
-    val replacement = marker + selected + marker
-    val newText = text.replaceRange(start, end, replacement)
-    return copy(
-        text = newText,
-        selection = TextRange(
-            start + marker.length,
-            start + marker.length + selected.length,
-        ),
-    )
-}
-
-private fun TextFieldValue.linePrefix(prefix: String): TextFieldValue {
-    val cursor = selection.start
-    val lineStart = if (cursor == 0) {
-        0
-    } else {
-        val index = text.lastIndexOf('\n', cursor - 1)
-        if (index == -1) 0 else index + 1
-    }
-    val newText = text.substring(0, lineStart) + prefix + text.substring(lineStart)
-    return copy(
-        text = newText,
-        selection = TextRange(cursor + prefix.length),
-    )
-}
-
-private fun TextFieldValue.insert(snippet: String): TextFieldValue {
-    val start = selection.min
-    val end = selection.max
-    val newText = text.replaceRange(start, end, snippet)
-    return copy(
-        text = newText,
-        selection = TextRange(start + snippet.length),
-    )
 }
