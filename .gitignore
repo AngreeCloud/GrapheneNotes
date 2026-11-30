@@ -1,0 +1,19 @@
+# Internal product documents — kept out of the repository for now.
+# Only non-document files (code, design assets, config) are versionable.
+docs/
+*.md
+
+# Design exports
+design/*.png
+
+# Android build output
+local.properties
+.gradle/
+build/
+app/build/
+.idea/
+*.iml
+captures/
+.cxx/
+*.apk
+*.aab
