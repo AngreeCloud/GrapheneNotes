@@ -11,8 +11,16 @@ data class Note(
 ) {
     val preview: String
         get() {
-            val flat = body.replace('\n', ' ').trim()
-            return if (flat.length > 80) flat.take(80).trimEnd() + "…" else flat
+            val plain = body
+                .replace(Regex("<[^>]*>"), " ")
+                .replace("&nbsp;", " ")
+                .replace("&amp;", "&")
+                .replace("&lt;", "<")
+                .replace("&gt;", ">")
+                .replace("&quot;", "\"")
+                .replace(Regex("\\s+"), " ")
+                .trim()
+            return if (plain.length > 80) plain.take(80).trimEnd() + "…" else plain
         }
 }
 
