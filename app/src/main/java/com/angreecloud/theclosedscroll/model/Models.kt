@@ -1,11 +1,20 @@
 package com.angreecloud.theclosedscroll.model
 
+import java.util.UUID
+
 data class Note(
+    val id: String = UUID.randomUUID().toString(),
     val title: String,
-    val preview: String,
+    val body: String,
     val folder: String,
     val edited: String,
-)
+) {
+    val preview: String
+        get() {
+            val flat = body.replace('\n', ' ').trim()
+            return if (flat.length > 80) flat.take(80).trimEnd() + "…" else flat
+        }
+}
 
 data class Folder(
     val name: String,
@@ -21,38 +30,44 @@ val sampleFolders = listOf(
 
 val sampleNotes = listOf(
     Note(
+        id = "n1",
         title = "Morning Pages",
-        preview = "The fog hasn't lifted yet.",
+        body = "The fog hasn't lifted yet. I sat by the window until the kettle boiled.",
         folder = "Journal",
         edited = "14:32",
     ),
     Note(
+        id = "n2",
         title = "Chapter 3",
-        preview = "She broke the wax seal and read it twice.",
+        body = "She broke the wax seal and read it twice. The second time, she read it aloud.",
         folder = "Book",
         edited = "Yesterday",
     ),
     Note(
+        id = "n3",
         title = "The Cartographer's Daughter",
-        preview = "Notes on the map room.",
+        body = "Notes on the map room: the north gate, the sealed archive, a river that did not exist.",
         folder = "Book",
         edited = "12 Mar",
     ),
     Note(
+        id = "n4",
         title = "Letters never sent",
-        preview = "A draft that keeps changing.",
+        body = "A draft that keeps changing. Every version says less and means more.",
         folder = "Book",
         edited = "8 Feb",
     ),
     Note(
+        id = "n5",
         title = "Ideas for the ending",
-        preview = "What if the scroll is empty?",
+        body = "What if the scroll is empty? What if the point is that there was never anything written?",
         folder = "Ideas",
         edited = "28 Nov 2024",
     ),
     Note(
+        id = "n6",
         title = "Journal entry",
-        preview = "I keep thinking about the river.",
+        body = "I keep thinking about the river. How it kept its shape while the banks changed.",
         folder = "Journal",
         edited = "Yesterday",
     ),
