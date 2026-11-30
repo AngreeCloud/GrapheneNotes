@@ -62,6 +62,17 @@ class VaultRepository(context: Context) {
     }
 
     @Synchronized
+    fun masterKeyCopy(): ByteArray? = masterKey?.copyOf()
+
+    @Synchronized
+    fun unlockWithMasterKey(masterKeyBytes: ByteArray): List<Note> {
+        masterKey?.fill(0)
+        masterKey = masterKeyBytes.copyOf()
+        masterKeyBytes.fill(0)
+        return loadNotes()
+    }
+
+    @Synchronized
     fun lock() {
         masterKey?.fill(0)
         masterKey = null
@@ -84,12 +95,26 @@ class VaultRepository(context: Context) {
         try {
             val plain = Crypto.decrypt(noteKey, unb64(envelope.getString("data")))
             val obj = JSONObject(String(plain, Charsets.UTF_8))
+            val tableJson = obj.optJSONArray("table")
+            val table = buildList {
+                if (tableJson != null) {
+                    for (i in 0 until tableJson.length()) {
+                        val row = tableJson.optJSONArray(i) ?: continue
+                        add(
+                            buildList {
+                                for (j in 0 until row.length()) add(row.optString(j, ""))
+                            },
+                        )
+                    }
+                }
+            }
             Note(
                 id = obj.getString("id"),
                 title = obj.optString("title"),
                 body = obj.optString("body"),
                 folder = obj.optString("folder", "Journal"),
                 edited = obj.optString("edited", ""),
+                table = table,
             )
         } finally {
             noteKey.fill(0)
@@ -101,12 +126,16 @@ class VaultRepository(context: Context) {
         val mk = masterKey ?: error("Vault is locked.")
         val noteKey = Crypto.randomBytes(Crypto.KEY_BYTES)
         try {
+            val tableJson = org.json.JSONArray()
+            note.table.forEach { row -> tableJson.put(org.json.JSONArray(row)) }
+
             val payload = JSONObject()
                 .put("id", note.id)
                 .put("title", note.title)
                 .put("body", note.body)
                 .put("folder", note.folder)
                 .put("edited", note.edited)
+                .put("table", tableJson)
                 .toString()
 
             val envelope = JSONObject()

@@ -69,7 +69,7 @@ fun HomeScreen(
         val inFolder = filter == "All" || note.folder == filter
         val matches = normalized.isEmpty() ||
             note.title.contains(normalized, ignoreCase = true) ||
-            note.plainBody.contains(normalized, ignoreCase = true)
+            note.searchableText.contains(normalized, ignoreCase = true)
         inFolder && matches
     }
 

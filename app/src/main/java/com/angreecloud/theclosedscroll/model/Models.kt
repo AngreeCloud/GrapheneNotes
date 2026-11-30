@@ -8,6 +8,7 @@ data class Note(
     val body: String,
     val folder: String,
     val edited: String,
+    val table: List<List<String>> = emptyList(),
 ) {
     val plainBody: String
         get() = body
@@ -20,10 +21,19 @@ data class Note(
             .replace(Regex("\\s+"), " ")
             .trim()
 
+    val searchableText: String
+        get() = (plainBody + " " + table.flatten().joinToString(" ")).trim()
+
     val preview: String
         get() {
             val plain = plainBody
-            return if (plain.length > 80) plain.take(80).trimEnd() + "…" else plain
+            if (plain.isNotEmpty()) {
+                return if (plain.length > 80) plain.take(80).trimEnd() + "…" else plain
+            }
+            if (table.isNotEmpty()) {
+                return "Table · ${table.size}×${table.maxOfOrNull { it.size } ?: 0}"
+            }
+            return ""
         }
 }
 
