@@ -50,6 +50,8 @@ fun SettingsScreen(
     onUpdate: ((AppSettings) -> AppSettings) -> Unit,
     onBack: () -> Unit,
     onLock: () -> Unit,
+    biometricAvailable: Boolean = false,
+    onToggleBiometric: (Boolean) -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -203,6 +205,20 @@ fun SettingsScreen(
             Switch(
                 checked = settings.telemetry,
                 onCheckedChange = { value -> onUpdate { it.copy(telemetry = value) } },
+            )
+        }
+        SettingRow(
+            title = "Biometric unlock",
+            subtitle = if (biometricAvailable) {
+                "Use your fingerprint to open the vault."
+            } else {
+                "Not available on this device."
+            },
+        ) {
+            Switch(
+                checked = settings.biometricEnabled,
+                enabled = biometricAvailable,
+                onCheckedChange = onToggleBiometric,
             )
         }
         SettingRow(

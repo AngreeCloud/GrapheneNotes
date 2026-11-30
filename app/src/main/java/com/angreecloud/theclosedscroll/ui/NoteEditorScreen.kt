@@ -72,6 +72,8 @@ fun NoteEditorScreen(
 ) {
     val richTextState = rememberRichTextState()
     var title by remember(note.id) { mutableStateOf(note.title) }
+    var table by remember(note.id) { mutableStateOf(note.table) }
+    var showTable by remember(note.id) { mutableStateOf(false) }
     val latestNote by rememberUpdatedState(note)
     val latestTitle by rememberUpdatedState(title)
     val titleFocus = remember { FocusRequester() }
@@ -84,6 +86,7 @@ fun NoteEditorScreen(
             latestNote.copy(
                 title = latestTitle,
                 body = richTextState.toHtml(),
+                table = table,
                 edited = now(),
             ),
         )
@@ -101,6 +104,7 @@ fun NoteEditorScreen(
                     latestNote.copy(
                         title = latestTitle,
                         body = richTextState.toHtml(),
+                        table = table,
                         edited = now(),
                     ),
                 )
@@ -116,6 +120,26 @@ fun NoteEditorScreen(
                 bodyFocus.requestFocus()
             }
         }
+    }
+
+    if (showTable) {
+        TableEditorScreen(
+            table = table,
+            fontFamily = fontFamily,
+            onBack = { showTable = false },
+            onChange = { updated ->
+                table = updated
+                onChange(
+                    latestNote.copy(
+                        title = latestTitle,
+                        body = richTextState.toHtml(),
+                        table = updated,
+                        edited = now(),
+                    ),
+                )
+            },
+        )
+        return
     }
 
     Column(
@@ -160,6 +184,7 @@ fun NoteEditorScreen(
                     latestNote.copy(
                         title = it,
                         body = richTextState.toHtml(),
+                        table = table,
                         edited = now(),
                     ),
                 )
@@ -231,12 +256,12 @@ fun NoteEditorScreen(
             contentPadding = PaddingValues(0.dp),
         )
 
-        FormattingBar(state = richTextState)
+        FormattingBar(state = richTextState, onOpenTable = { showTable = true })
     }
 }
 
 @Composable
-private fun FormattingBar(state: RichTextState) {
+private fun FormattingBar(state: RichTextState, onOpenTable: () -> Unit) {
     val quoteColor = MaterialTheme.colorScheme.onSurfaceVariant
     Surface(
         color = MaterialTheme.colorScheme.surfaceVariant,
@@ -282,6 +307,7 @@ private fun FormattingBar(state: RichTextState) {
                 )
             }
             FormatButton("</>") { state.toggleCodeSpan() }
+            FormatButton("▦") { onOpenTable() }
         }
     }
 }
