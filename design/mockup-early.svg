@@ -1,0 +1,280 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="880" viewBox="0 0 1240 880" role="img" aria-label="Early UI sketch for TheClosedScroll">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a0908"/>
+      <stop offset="100%" stop-color="#050504"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1240" height="880" fill="url(#bg)"/>
+
+  <text x="40" y="36" font-family="Helvetica, Arial, sans-serif" font-size="14" letter-spacing="2.5" fill="#6f675c">THECLOSEDSCROLL — EARLY UI SKETCH</text>
+  <text x="40" y="56" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#4a443b">dark by default · light available · card grid · high customisation</text>
+
+  <!-- ============================== PHONE 1: LIBRARY (DARK) ============================== -->
+  <g transform="translate(40,80)">
+    <rect x="0" y="0" width="360" height="740" rx="38" fill="#0e0d0b" stroke="#2a2620" stroke-width="1.5"/>
+    <rect x="8" y="8" width="344" height="724" rx="30" fill="#12100d"/>
+    <circle cx="180" cy="20" r="4.5" fill="#000"/>
+
+    <text x="28" y="32" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#8a8175">9:41</text>
+    <g fill="#8a8175">
+      <rect x="298" y="24" width="2" height="7"/>
+      <rect x="302" y="21" width="2" height="10"/>
+      <rect x="306" y="18" width="2" height="13"/>
+      <path d="M314 20 a8 8 0 0 1 14 0" fill="none" stroke="#8a8175" stroke-width="1.6"/>
+      <circle cx="321" cy="26" r="1.8"/>
+      <rect x="330" y="19" width="18" height="9" rx="2" fill="none" stroke="#8a8175" stroke-width="1.2"/>
+      <rect x="332" y="21" width="11" height="5" rx="1" fill="#8a8175"/>
+    </g>
+
+    <text x="24" y="84" font-family="Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#ece6da">Notes</text>
+    <g transform="translate(284,62)" fill="none" stroke="#8a8175" stroke-width="1.5">
+      <path d="M0 3 h5 l2 2 h6 v8 h-13 z"/>
+    </g>
+    <g transform="translate(314,61)" stroke="#8a8175" stroke-width="1.4" fill="none">
+      <line x1="0" y1="2" x2="15" y2="2"/>
+      <circle cx="4" cy="2" r="1.7" fill="#8a8175" stroke="none"/>
+      <line x1="0" y1="7" x2="15" y2="7"/>
+      <circle cx="11" cy="7" r="1.7" fill="#8a8175" stroke="none"/>
+      <line x1="0" y1="12" x2="15" y2="12"/>
+      <circle cx="6" cy="12" r="1.7" fill="#8a8175" stroke="none"/>
+    </g>
+
+    <rect x="20" y="98" width="320" height="40" rx="12" fill="#1b1814"/>
+    <g stroke="#8a8175" stroke-width="1.5" fill="none">
+      <circle cx="39" cy="117" r="5.5"/>
+      <line x1="43" y1="121" x2="48" y2="126"/>
+    </g>
+    <text x="58" y="122" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#8a8175">Search notes</text>
+
+    <rect x="20" y="152" width="48" height="26" rx="13" fill="#c9a227"/>
+    <text x="44" y="169" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#1a1610">All</text>
+    <rect x="76" y="152" width="76" height="26" rx="13" fill="none" stroke="#2c2822"/>
+    <text x="114" y="169" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#9a9184">Work</text>
+    <rect x="160" y="152" width="58" height="26" rx="13" fill="none" stroke="#2c2822"/>
+    <text x="189" y="169" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#9a9184">Book</text>
+    <rect x="226" y="152" width="60" height="26" rx="13" fill="none" stroke="#2c2822"/>
+    <text x="256" y="169" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#9a9184">Ideas</text>
+
+    <!-- cards row 1 -->
+    <rect x="20" y="194" width="152" height="116" rx="16" fill="#1b1814" stroke="#26221c"/>
+    <text x="34" y="222" font-family="Georgia, 'Times New Roman', serif" font-size="12.5" font-weight="700" fill="#ece6da">Morning Pages</text>
+    <text x="34" y="244" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8175">The fog hasn't lifted</text>
+    <text x="34" y="258" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8175">yet.</text>
+    <text x="34" y="296" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#6b6358">Journal</text>
+    <text x="158" y="296" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="9" fill="#6b6358">14:32</text>
+
+    <rect x="188" y="194" width="152" height="116" rx="16" fill="#1b1814" stroke="#26221c"/>
+    <text x="202" y="222" font-family="Georgia, 'Times New Roman', serif" font-size="12.5" font-weight="700" fill="#ece6da">Chapter 3</text>
+    <text x="202" y="244" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8175">She broke the wax seal</text>
+    <text x="202" y="258" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8175">and read it twice.</text>
+    <text x="202" y="296" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#6b6358">Book</text>
+    <text x="326" y="296" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="9" fill="#6b6358">Yesterday</text>
+
+    <!-- cards row 2 -->
+    <rect x="20" y="324" width="152" height="116" rx="16" fill="#1b1814" stroke="#26221c"/>
+    <text x="34" y="352" font-family="Georgia, 'Times New Roman', serif" font-size="12.5" font-weight="700" fill="#ece6da">The Cartographer's</text>
+    <text x="34" y="368" font-family="Georgia, 'Times New Roman', serif" font-size="12.5" font-weight="700" fill="#ece6da">Daughter</text>
+    <text x="34" y="390" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8175">Notes on the map room.</text>
+    <text x="34" y="426" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#6b6358">Book</text>
+    <text x="158" y="426" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="9" fill="#6b6358">12 Mar</text>
+
+    <rect x="188" y="324" width="152" height="116" rx="16" fill="#1b1814" stroke="#26221c"/>
+    <text x="202" y="352" font-family="Georgia, 'Times New Roman', serif" font-size="12.5" font-weight="700" fill="#ece6da">Letters never sent</text>
+    <text x="202" y="374" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8175">A draft that keeps</text>
+    <text x="202" y="388" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8175">changing.</text>
+    <text x="202" y="426" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#6b6358">Book</text>
+    <text x="326" y="426" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="9" fill="#6b6358">8 Feb</text>
+
+    <!-- cards row 3 -->
+    <rect x="20" y="454" width="152" height="116" rx="16" fill="#1b1814" stroke="#26221c"/>
+    <text x="34" y="482" font-family="Georgia, 'Times New Roman', serif" font-size="12.5" font-weight="700" fill="#ece6da">Ideas for the ending</text>
+    <text x="34" y="504" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8175">What if the scroll is</text>
+    <text x="34" y="518" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8175">empty?</text>
+    <text x="34" y="556" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#6b6358">Ideas</text>
+    <text x="158" y="556" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="9" fill="#6b6358">28 Nov 2024</text>
+
+    <rect x="188" y="454" width="152" height="116" rx="16" fill="#1b1814" stroke="#26221c"/>
+    <text x="202" y="482" font-family="Georgia, 'Times New Roman', serif" font-size="12.5" font-weight="700" fill="#ece6da">Journal entry</text>
+    <text x="202" y="504" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8175">I keep thinking about</text>
+    <text x="202" y="518" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8175">the river.</text>
+    <text x="202" y="556" font-family="Helvetica, Arial, sans-serif" font-size="9.5" fill="#6b6358">Journal</text>
+    <text x="326" y="556" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="9" fill="#6b6358">Yesterday</text>
+
+    <!-- floating actions -->
+    <circle cx="306" cy="676" r="32" fill="#c9a227"/>
+    <g stroke="#1a1610" stroke-width="2.4" stroke-linecap="round">
+      <line x1="306" y1="664" x2="306" y2="688"/>
+      <line x1="294" y1="676" x2="318" y2="676"/>
+    </g>
+
+    <rect x="140" y="718" width="80" height="4" rx="2" fill="#2a2620"/>
+  </g>
+
+  <!-- ============================== PHONE 2: EDITOR (DARK) ============================== -->
+  <g transform="translate(440,80)">
+    <rect x="0" y="0" width="360" height="740" rx="38" fill="#0e0d0b" stroke="#2a2620" stroke-width="1.5"/>
+    <rect x="8" y="8" width="344" height="724" rx="30" fill="#12100d"/>
+    <circle cx="180" cy="20" r="4.5" fill="#000"/>
+
+    <text x="28" y="32" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#8a8175">9:41</text>
+    <g fill="#8a8175">
+      <rect x="298" y="24" width="2" height="7"/>
+      <rect x="302" y="21" width="2" height="10"/>
+      <rect x="306" y="18" width="2" height="13"/>
+      <path d="M314 20 a8 8 0 0 1 14 0" fill="none" stroke="#8a8175" stroke-width="1.6"/>
+      <circle cx="321" cy="26" r="1.8"/>
+      <rect x="330" y="19" width="18" height="9" rx="2" fill="none" stroke="#8a8175" stroke-width="1.2"/>
+      <rect x="332" y="21" width="11" height="5" rx="1" fill="#8a8175"/>
+    </g>
+
+    <g stroke="#8a8175" stroke-width="1.6" fill="none">
+      <path d="M24 74 l-6 6 l6 6"/>
+      <line x1="18" y1="80" x2="40" y2="80"/>
+    </g>
+    <text x="50" y="84" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#8a8175">Chapter 3</text>
+
+
+    <text x="24" y="128" font-family="Georgia, 'Times New Roman', serif" font-size="27" fill="#ece6da">The Sealed Letter</text>
+    <text x="24" y="150" font-family="Helvetica, Arial, sans-serif" font-size="10.5" fill="#6b6358">14 March · 1,204 words</text>
+    <line x1="24" y1="166" x2="336" y2="166" stroke="#26221c"/>
+
+    <g font-family="Georgia, 'Times New Roman', serif" fill="#d8d1c4" font-size="13.5">
+      <text x="24" y="192">She broke the wax seal with a knife</text>
+      <text x="24" y="213">and read the letter twice before the</text>
+      <text x="24" y="234">candle burned down.</text>
+    </g>
+
+    <text x="24" y="270" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="700" fill="#ece6da">The map room</text>
+    <g font-family="Georgia, 'Times New Roman', serif" fill="#d8d1c4" font-size="13.5">
+      <text x="24" y="296">The room had no windows. Only the</text>
+      <text x="24" y="317">great table, and on it, a city made</text>
+      <text x="24" y="338">of paper.</text>
+    </g>
+
+    <g font-family="Helvetica, Arial, sans-serif" fill="#c8c0b2" font-size="12.5">
+      <circle cx="28" cy="370" r="1.6" fill="#c9a227"/>
+      <text x="38" y="374">the north gate</text>
+      <circle cx="28" cy="392" r="1.6" fill="#c9a227"/>
+      <text x="38" y="396">the sealed archive</text>
+      <circle cx="28" cy="414" r="1.6" fill="#c9a227"/>
+      <text x="38" y="418">a river that did not exist</text>
+    </g>
+
+    <line x1="24" y1="450" x2="24" y2="494" stroke="#c9a227" stroke-width="2"/>
+    <g font-family="Georgia, 'Times New Roman', serif" font-style="italic" fill="#b7ae9f" font-size="13">
+      <text x="38" y="468">Some doors are closed because</text>
+      <text x="38" y="488">we are not meant to know.</text>
+    </g>
+
+    <rect x="16" y="618" width="328" height="58" rx="18" fill="#1b1814" stroke="#2a2620"/>
+    <g font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c8c0b2">
+      <text x="36" y="652" font-weight="700" fill="#ece6da">B</text>
+      <text x="70" y="652" font-style="italic">I</text>
+      <text x="102" y="652" text-decoration="line-through">S</text>
+      <g stroke="#c8c0b2" stroke-width="1.4">
+        <circle cx="140" cy="644" r="1.4" fill="#c8c0b2" stroke="none"/>
+        <line x1="147" y1="644" x2="158" y2="644"/>
+        <circle cx="140" cy="650" r="1.4" fill="#c8c0b2" stroke="none"/>
+        <line x1="147" y1="650" x2="158" y2="650"/>
+        <circle cx="140" cy="656" r="1.4" fill="#c8c0b2" stroke="none"/>
+        <line x1="147" y1="656" x2="154" y2="656"/>
+      </g>
+      <text x="174" y="652">1.</text>
+      <g stroke="#c8c0b2" stroke-width="1.3" fill="none">
+        <rect x="204" y="642" width="16" height="12" rx="1.5"/>
+        <line x1="204" y1="646" x2="220" y2="646"/>
+        <line x1="210" y1="642" x2="210" y2="654"/>
+      </g>
+      <text x="240" y="652">“</text>
+      <g stroke="#c8c0b2" stroke-width="1.3" fill="none">
+        <rect x="268" y="642" width="16" height="12" rx="2"/>
+        <circle cx="272" cy="646" r="1.4"/>
+        <path d="M268 652 l5 -4 l4 3 l5 -5"/>
+      </g>
+      <text x="300" y="652" font-size="12">Aa</text>
+    </g>
+
+    <rect x="140" y="718" width="80" height="4" rx="2" fill="#2a2620"/>
+  </g>
+
+  <!-- ============================== PHONE 3: CUSTOMISE (LIGHT) ============================== -->
+  <g transform="translate(840,80)">
+    <rect x="0" y="0" width="360" height="740" rx="38" fill="#e9e0d0" stroke="#d9cfbf" stroke-width="1.5"/>
+    <rect x="8" y="8" width="344" height="724" rx="30" fill="#f6f0e4"/>
+    <circle cx="180" cy="20" r="4.5" fill="#d9cfbf"/>
+
+    <text x="28" y="32" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#8a8175">9:41</text>
+    <g fill="#8a8175">
+      <rect x="298" y="24" width="2" height="7"/>
+      <rect x="302" y="21" width="2" height="10"/>
+      <rect x="306" y="18" width="2" height="13"/>
+      <path d="M314 20 a8 8 0 0 1 14 0" fill="none" stroke="#8a8175" stroke-width="1.6"/>
+      <circle cx="321" cy="26" r="1.8"/>
+      <rect x="330" y="19" width="18" height="9" rx="2" fill="none" stroke="#8a8175" stroke-width="1.2"/>
+      <rect x="332" y="21" width="11" height="5" rx="1" fill="#8a8175"/>
+    </g>
+
+    <text x="24" y="84" font-family="Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#2a241d">Customise</text>
+
+    <text x="24" y="124" font-family="Helvetica, Arial, sans-serif" font-size="9" letter-spacing="2" fill="#8a8175">THEME</text>
+    <rect x="24" y="136" width="64" height="56" rx="12" fill="#171512" stroke="#a8452f" stroke-width="2"/>
+    <rect x="100" y="136" width="64" height="56" rx="12" fill="#f6f0e4" stroke="#e0d5c3"/>
+    <rect x="176" y="136" width="64" height="56" rx="12" fill="#e8dcc6" stroke="#e0d5c3"/>
+    <rect x="252" y="136" width="64" height="56" rx="12" fill="#2c3440" stroke="#e0d5c3"/>
+    <g font-family="Helvetica, Arial, sans-serif" font-size="9" fill="#6f675c" text-anchor="middle">
+      <text x="56" y="206">Dark</text>
+      <text x="132" y="206">Light</text>
+      <text x="208" y="206">Parchment</text>
+      <text x="284" y="206">Slate</text>
+    </g>
+
+    <text x="24" y="244" font-family="Helvetica, Arial, sans-serif" font-size="9" letter-spacing="2" fill="#8a8175">TYPEFACE</text>
+
+    <rect x="20" y="256" width="320" height="46" rx="12" fill="#fffdf8" stroke="#e5dccb"/>
+    <text x="36" y="285" font-family="Georgia, 'Times New Roman', serif" font-size="18" fill="#2a241d">Aa</text>
+    <text x="78" y="278" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#2a241d">Parchment Serif</text>
+    <text x="78" y="292" font-family="Georgia, 'Times New Roman', serif" font-size="9" fill="#8a8175">The quick brown fox</text>
+    <circle cx="316" cy="279" r="8" fill="#a8452f"/>
+    <path d="M312 279 l3 3 l5 -6" fill="none" stroke="#fffdf8" stroke-width="1.6"/>
+
+    <rect x="20" y="312" width="320" height="46" rx="12" fill="#fffdf8" stroke="#e5dccb"/>
+    <text x="36" y="341" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#2a241d">Aa</text>
+    <text x="78" y="334" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#2a241d">Clean Sans</text>
+    <text x="78" y="348" font-family="Helvetica, Arial, sans-serif" font-size="9" fill="#8a8175">The quick brown fox</text>
+    <circle cx="316" cy="335" r="8" fill="none" stroke="#d9cfbf"/>
+
+    <rect x="20" y="368" width="320" height="46" rx="12" fill="#fffdf8" stroke="#e5dccb"/>
+    <text x="36" y="397" font-family="'Courier New', monospace" font-size="17" fill="#2a241d">Aa</text>
+    <text x="78" y="390" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#2a241d">Typewriter</text>
+    <text x="78" y="404" font-family="'Courier New', monospace" font-size="9" fill="#8a8175">The quick brown fox</text>
+    <circle cx="316" cy="391" r="8" fill="none" stroke="#d9cfbf"/>
+
+    <rect x="20" y="424" width="320" height="46" rx="12" fill="#fffdf8" stroke="#e5dccb"/>
+    <text x="36" y="453" font-family="'Comic Sans MS', 'Chalkboard SE', cursive" font-size="17" fill="#2a241d">Aa</text>
+    <text x="78" y="446" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#2a241d">Comic</text>
+    <text x="78" y="460" font-family="'Comic Sans MS', 'Chalkboard SE', cursive" font-size="9" fill="#8a8175">The quick brown fox</text>
+    <circle cx="316" cy="447" r="8" fill="none" stroke="#d9cfbf"/>
+
+    <text x="24" y="502" font-family="Helvetica, Arial, sans-serif" font-size="9" letter-spacing="2" fill="#8a8175">LAYOUT</text>
+    <rect x="20" y="514" width="154" height="42" rx="12" fill="#fffdf8" stroke="#a8452f" stroke-width="1.5"/>
+    <text x="36" y="540" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#2a241d">Grid · 2 columns</text>
+    <rect x="184" y="514" width="154" height="42" rx="12" fill="#fffdf8" stroke="#e5dccb"/>
+    <text x="200" y="540" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6f675c">List</text>
+
+    <text x="24" y="594" font-family="Helvetica, Arial, sans-serif" font-size="9" letter-spacing="2" fill="#8a8175">PRIVACY</text>
+    <rect x="20" y="606" width="320" height="46" rx="12" fill="#fffdf8" stroke="#e5dccb"/>
+    <text x="36" y="626" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#2a241d">Telemetry</text>
+    <text x="36" y="640" font-family="Helvetica, Arial, sans-serif" font-size="8.5" fill="#8a8175">Off by default</text>
+    <rect x="278" y="619" width="42" height="20" rx="10" fill="#d9cfbf"/>
+    <circle cx="289" cy="629" r="7" fill="#fffdf8"/>
+
+    <rect x="20" y="660" width="320" height="46" rx="12" fill="#fffdf8" stroke="#e5dccb"/>
+    <text x="36" y="680" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#2a241d">Auto-lock</text>
+    <text x="36" y="694" font-family="Helvetica, Arial, sans-serif" font-size="8.5" fill="#8a8175">After 1 minute</text>
+    <text x="318" y="687" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#8a8175">›</text>
+
+    <rect x="140" y="718" width="80" height="4" rx="2" fill="#d9cfbf"/>
+  </g>
+</svg>
