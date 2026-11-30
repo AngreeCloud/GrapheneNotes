@@ -30,6 +30,7 @@ data class AppSettings(
     val layout: HomeLayout = HomeLayout.Grid,
     val autoLockMinutes: Int = 1,
     val telemetry: Boolean = false,
+    val biometricEnabled: Boolean = false,
 )
 
 class SettingsRepository(context: Context) {
@@ -46,6 +47,7 @@ class SettingsRepository(context: Context) {
             .putString("layout", settings.layout.name)
             .putInt("autoLock", settings.autoLockMinutes)
             .putBoolean("telemetry", settings.telemetry)
+            .putBoolean("biometric", settings.biometricEnabled)
             .apply()
     }
 
@@ -55,6 +57,7 @@ class SettingsRepository(context: Context) {
         layout = prefs.getString("layout", null).toEnum(HomeLayout.Grid),
         autoLockMinutes = prefs.getInt("autoLock", 1),
         telemetry = prefs.getBoolean("telemetry", false),
+        biometricEnabled = prefs.getBoolean("biometric", false),
     )
 
     private inline fun <reified T : Enum<T>> String?.toEnum(fallback: T): T =

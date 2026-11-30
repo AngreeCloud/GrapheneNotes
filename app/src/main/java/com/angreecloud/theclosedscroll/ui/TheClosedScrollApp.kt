@@ -1,6 +1,11 @@
 package com.angreecloud.theclosedscroll.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
+import com.angreecloud.theclosedscroll.data.BiometricVault
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,10 +57,143 @@ fun TheClosedScrollApp() {
     val notes = remember { mutableStateListOf<Note>() }
     var screen by remember { mutableStateOf<VaultScreen>(VaultScreen.Loading) }
     var backgroundedAt by remember { mutableStateOf(0L) }
+    var biometricSupported by remember { mutableStateOf(false) }
+    var biometricAvailable by remember { mutableStateOf(false) }
+    var biometricMessage by remember { mutableStateOf<String?>(null) }
     val lifecycleOwner = LocalLifecycleOwner.current
 
     LaunchedEffect(Unit) {
         screen = if (repository.hasVault()) VaultScreen.Locked else VaultScreen.Setup
+        biometricSupported = BiometricManager.from(context).canAuthenticate(
+            BiometricManager.Authenticators.BIOMETRIC_STRONG,
+        ) == BiometricManager.BIOMETRIC_SUCCESS
+        biometricAvailable = biometricSupported && BiometricVault.hasEnvelope(context)
+    }
+
+    fun promptInfo(negative: String) = BiometricPrompt.PromptInfo.Builder()
+        .setTitle("TheClosedScroll")
+        .setSubtitle("Confirm it's you")
+        .setNegativeButtonText(negative)
+        .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+        .build()
+
+    fun promptBiometricUnlock() {
+        val activity = context as? FragmentActivity
+        if (activity == null) {
+            biometricMessage = "Biometric prompt is unavailable."
+            return
+        }
+        val envelope = BiometricVault.readEnvelope(context)
+        if (envelope == null) {
+            biometricAvailable = false
+            biometricMessage = "Biometric unlock is not set up."
+            return
+        }
+
+        try {
+            val cipher = BiometricVault.decryptCipher(envelope.iv)
+            val prompt = BiometricPrompt(
+                activity,
+                ContextCompat.getMainExecutor(activity),
+                object : BiometricPrompt.AuthenticationCallback() {
+                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                        runCatching {
+                            val key = result.cryptoObject?.cipher?.doFinal(envelope.data)
+                                ?: throw IllegalStateException("No cipher")
+                            val loaded = repository.unlockWithMasterKey(key)
+                            notes.clear()
+                            notes.addAll(loaded)
+                            biometricMessage = null
+                            screen = VaultScreen.Unlocked
+                        }.onFailure {
+                            BiometricVault.clear(context)
+                            biometricAvailable = false
+                            biometricMessage = "Biometric unlock is no longer available. Use your password."
+                        }
+                    }
+
+                    override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                        biometricMessage = if (
+                            errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON ||
+                            errorCode == BiometricPrompt.ERROR_USER_CANCELED
+                        ) {
+                            null
+                        } else {
+                            errString.toString()
+                        }
+                    }
+                },
+            )
+            prompt.authenticate(promptInfo("Use password"), BiometricPrompt.CryptoObject(cipher))
+        } catch (e: Exception) {
+            BiometricVault.clear(context)
+            biometricAvailable = false
+            biometricMessage = "Biometric unlock is no longer available. Use your password."
+        }
+    }
+
+    fun setBiometric(enabled: Boolean) {
+        if (!enabled) {
+            BiometricVault.clear(context)
+            biometricAvailable = false
+            biometricMessage = null
+            settingsRepository.update { it.copy(biometricEnabled = false) }
+            return
+        }
+
+        val activity = context as? FragmentActivity
+        if (activity == null) {
+            biometricMessage = "Biometric prompt is unavailable."
+            return
+        }
+        val masterKey = repository.masterKeyCopy()
+        if (masterKey == null) {
+            biometricMessage = "Unlock the vault first."
+            return
+        }
+
+        val cipher = try {
+            BiometricVault.encryptCipher()
+        } catch (e: Exception) {
+            masterKey.fill(0)
+            biometricMessage = "Biometric unlock is not available on this device."
+            return
+        }
+
+        val prompt = BiometricPrompt(
+            activity,
+            ContextCompat.getMainExecutor(activity),
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    try {
+                        val authorized = result.cryptoObject?.cipher
+                            ?: throw IllegalStateException("No cipher")
+                        BiometricVault.writeEnvelope(context, authorized, masterKey)
+                        biometricSupported = true
+                        biometricAvailable = true
+                        biometricMessage = null
+                        settingsRepository.update { it.copy(biometricEnabled = true) }
+                    } catch (e: Exception) {
+                        biometricMessage = "Couldn't enable biometric unlock."
+                    } finally {
+                        masterKey.fill(0)
+                    }
+                }
+
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    masterKey.fill(0)
+                    biometricMessage = if (
+                        errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON ||
+                        errorCode == BiometricPrompt.ERROR_USER_CANCELED
+                    ) {
+                        null
+                    } else {
+                        errString.toString()
+                    }
+                }
+            },
+        )
+        prompt.authenticate(promptInfo("Cancel"), BiometricPrompt.CryptoObject(cipher))
     }
 
     DisposableEffect(lifecycleOwner, screen, settings.autoLockMinutes) {
@@ -111,6 +249,9 @@ fun TheClosedScrollApp() {
                     notes.addAll(loaded)
                     screen = VaultScreen.Unlocked
                 },
+                biometricAvailable = biometricAvailable,
+                biometricMessage = biometricMessage,
+                onBiometricUnlock = { promptBiometricUnlock() },
             )
 
             VaultScreen.Unlocked -> NotesApp(
@@ -124,6 +265,8 @@ fun TheClosedScrollApp() {
                     notes.clear()
                     screen = VaultScreen.Locked
                 },
+                biometricAvailable = biometricSupported,
+                onToggleBiometric = { enabled -> setBiometric(enabled) },
             )
         }
     }
@@ -137,6 +280,8 @@ private fun NotesApp(
     onSave: (Note) -> Unit,
     onDelete: (Note) -> Unit,
     onLock: () -> Unit,
+    biometricAvailable: Boolean,
+    onToggleBiometric: (Boolean) -> Unit,
 ) {
     var screen by remember { mutableStateOf<AppScreen>(AppScreen.Home) }
     var filter by remember { mutableStateOf("All") }
@@ -195,6 +340,8 @@ private fun NotesApp(
             onUpdate = onUpdateSettings,
             onBack = { screen = AppScreen.Home },
             onLock = onLock,
+            biometricAvailable = biometricAvailable,
+            onToggleBiometric = onToggleBiometric,
         )
 
         is AppScreen.Editor -> {

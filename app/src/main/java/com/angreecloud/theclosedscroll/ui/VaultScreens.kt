@@ -19,6 +19,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -96,6 +97,9 @@ fun VaultSetupScreen(
 fun VaultUnlockScreen(
     onUnlock: suspend (CharArray) -> Result<List<Note>>,
     onUnlocked: (List<Note>) -> Unit,
+    biometricAvailable: Boolean = false,
+    biometricMessage: String? = null,
+    onBiometricUnlock: (() -> Unit)? = null,
 ) {
     var password by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
@@ -126,6 +130,28 @@ fun VaultUnlockScreen(
         ErrorText(error)
         Spacer(Modifier.height(20.dp))
         AuthButton(text = "Unlock", busy = busy, onClick = ::submit)
+
+        if (biometricAvailable && onBiometricUnlock != null) {
+            Spacer(Modifier.height(10.dp))
+            TextButton(
+                onClick = onBiometricUnlock,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = "Unlock with biometrics",
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+
+        if (biometricMessage != null) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = biometricMessage,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
     }
 }
 
