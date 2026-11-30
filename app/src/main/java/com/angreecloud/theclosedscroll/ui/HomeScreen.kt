@@ -33,7 +33,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,22 +40,23 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.angreecloud.theclosedscroll.model.Note
-import com.angreecloud.theclosedscroll.model.sampleNotes
 
 @Composable
 fun HomeScreen(
+    notes: List<Note>,
     filter: String,
     onFilterChange: (String) -> Unit,
     onOpenFolders: () -> Unit,
+    onOpenNote: (Note) -> Unit,
+    onNewNote: () -> Unit,
 ) {
-    val notes = remember { sampleNotes }
     val visible = if (filter == "All") notes else notes.filter { it.folder == filter }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { },
+                onClick = onNewNote,
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 shape = CircleShape,
@@ -118,8 +118,8 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxSize(),
             ) {
-                items(visible, key = { it.title }) { note ->
-                    NoteCard(note)
+                items(visible, key = { it.id }) { note ->
+                    NoteCard(note = note, onClick = { onOpenNote(note) })
                 }
             }
         }
@@ -186,18 +186,19 @@ private fun FilterPill(
 }
 
 @Composable
-private fun NoteCard(note: Note) {
+private fun NoteCard(note: Note, onClick: () -> Unit) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceVariant,
         shape = RoundedCornerShape(16.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = Modifier
             .fillMaxWidth()
-            .height(128.dp),
+            .height(128.dp)
+            .clickable(onClick = onClick),
     ) {
         Column(Modifier.padding(14.dp)) {
             Text(
-                text = note.title,
+                text = note.title.ifBlank { "Untitled" },
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
@@ -205,7 +206,7 @@ private fun NoteCard(note: Note) {
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                text = note.preview,
+                text = note.preview.ifBlank { "No content yet" },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
