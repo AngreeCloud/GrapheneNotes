@@ -1,9 +1,8 @@
 package com.angreecloud.theclosedscroll.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
@@ -39,12 +39,14 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.ParagraphStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.angreecloud.theclosedscroll.model.Note
@@ -64,6 +66,7 @@ private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 @Composable
 fun NoteEditorScreen(
     note: Note,
+    fontFamily: FontFamily = FontFamily.Serif,
     onBack: () -> Unit,
     onChange: (Note) -> Unit,
 ) {
@@ -162,7 +165,7 @@ fun NoteEditorScreen(
                 )
             },
             textStyle = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = fontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 28.sp,
                 lineHeight = 34.sp,
@@ -177,7 +180,7 @@ fun NoteEditorScreen(
                     Text(
                         text = "Untitled",
                         style = TextStyle(
-                            fontFamily = FontFamily.Serif,
+                            fontFamily = fontFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 28.sp,
                             lineHeight = 34.sp,
@@ -198,7 +201,7 @@ fun NoteEditorScreen(
                 .weight(1f)
                 .focusRequester(bodyFocus),
             textStyle = TextStyle(
-                fontFamily = FontFamily.Serif,
+                fontFamily = fontFamily,
                 fontSize = 17.sp,
                 lineHeight = 28.sp,
                 color = MaterialTheme.colorScheme.onBackground,
@@ -207,7 +210,7 @@ fun NoteEditorScreen(
                 Text(
                     text = "Start writing…",
                     style = TextStyle(
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = fontFamily,
                         fontSize = 17.sp,
                         lineHeight = 28.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
@@ -232,9 +235,9 @@ fun NoteEditorScreen(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FormattingBar(state: RichTextState) {
+    val quoteColor = MaterialTheme.colorScheme.onSurfaceVariant
     Surface(
         color = MaterialTheme.colorScheme.surfaceVariant,
         shape = RoundedCornerShape(16.dp),
@@ -242,12 +245,12 @@ private fun FormattingBar(state: RichTextState) {
             .fillMaxWidth()
             .padding(vertical = 8.dp),
     ) {
-        FlowRow(
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 2.dp),
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 8.dp, vertical = 2.dp),
         ) {
             FormatButton("B", bold = true) {
                 state.toggleSpanStyle(SpanStyle(fontWeight = FontWeight.Bold))
@@ -267,6 +270,17 @@ private fun FormattingBar(state: RichTextState) {
             FormatButton("H2") { toggleHeading(state, HeadingStyle.H2) }
             FormatButton("H3") { toggleHeading(state, HeadingStyle.H3) }
             FormatButton("¶") { state.setHeadingStyle(HeadingStyle.Normal) }
+            FormatButton("❝") {
+                state.toggleSpanStyle(
+                    SpanStyle(
+                        fontStyle = FontStyle.Italic,
+                        color = quoteColor,
+                    ),
+                )
+                state.toggleParagraphStyle(
+                    ParagraphStyle(textIndent = TextIndent(firstLine = 20.sp, restLine = 20.sp)),
+                )
+            }
             FormatButton("</>") { state.toggleCodeSpan() }
         }
     }
