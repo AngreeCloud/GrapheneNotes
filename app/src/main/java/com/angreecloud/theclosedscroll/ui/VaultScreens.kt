@@ -1,0 +1,219 @@
+package com.angreecloud.theclosedscroll.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import com.angreecloud.theclosedscroll.model.Note
+import kotlinx.coroutines.launch
+
+@Composable
+fun VaultLoadingScreen() {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+        contentAlignment = Alignment.Center,
+    ) {
+        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+    }
+}
+
+@Composable
+fun VaultSetupScreen(
+    onCreate: suspend (CharArray) -> Result<Unit>,
+    onCreated: () -> Unit,
+) {
+    var password by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    fun submit() {
+        error = null
+        if (password.length < 8) {
+            error = "Use at least 8 characters."
+            return
+        }
+        if (password != confirm) {
+            error = "The passwords don't match."
+            return
+        }
+        if (busy) return
+        busy = true
+        scope.launch {
+            val result = onCreate(password.toCharArray())
+            busy = false
+            if (result.isSuccess) {
+                onCreated()
+            } else {
+                error = result.exceptionOrNull()?.message ?: "Couldn't create the vault."
+            }
+        }
+    }
+
+    VaultAuthLayout(
+        title = "Create your vault",
+        subtitle = "Your password unlocks a random key. It is never stored.",
+    ) {
+        PasswordField(value = password, onValueChange = { password = it }, label = "Password")
+        Spacer(Modifier.height(12.dp))
+        PasswordField(value = confirm, onValueChange = { confirm = it }, label = "Confirm password")
+        ErrorText(error)
+        Spacer(Modifier.height(20.dp))
+        AuthButton(text = "Create vault", busy = busy, onClick = ::submit)
+    }
+}
+
+@Composable
+fun VaultUnlockScreen(
+    onUnlock: suspend (CharArray) -> Result<List<Note>>,
+    onUnlocked: (List<Note>) -> Unit,
+) {
+    var password by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    fun submit() {
+        if (busy) return
+        error = null
+        busy = true
+        scope.launch {
+            val result = onUnlock(password.toCharArray())
+            busy = false
+            val notes = result.getOrNull()
+            if (notes != null) {
+                onUnlocked(notes)
+            } else {
+                error = "Wrong password."
+            }
+        }
+    }
+
+    VaultAuthLayout(
+        title = "Vault locked",
+        subtitle = "Enter your password to open it.",
+    ) {
+        PasswordField(value = password, onValueChange = { password = it }, label = "Password")
+        ErrorText(error)
+        Spacer(Modifier.height(20.dp))
+        AuthButton(text = "Unlock", busy = busy, onClick = ::submit)
+    }
+}
+
+@Composable
+private fun VaultAuthLayout(
+    title: String,
+    subtitle: String,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .systemBarsPadding()
+            .padding(horizontal = 28.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            text = "TheClosedScroll",
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(28.dp))
+        content()
+    }
+}
+
+@Composable
+private fun PasswordField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        singleLine = true,
+        visualTransformation = PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun ErrorText(error: String?) {
+    if (error == null) return
+    Spacer(Modifier.height(10.dp))
+    Text(
+        text = error,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.error,
+    )
+}
+
+@Composable
+private fun AuthButton(text: String, busy: Boolean, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        enabled = !busy,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp),
+    ) {
+        if (busy) {
+            CircularProgressIndicator(
+                color = MaterialTheme.colorScheme.onPrimary,
+                strokeWidth = 2.dp,
+                modifier = Modifier.size(20.dp),
+            )
+        } else {
+            Text(text)
+        }
+    }
+}

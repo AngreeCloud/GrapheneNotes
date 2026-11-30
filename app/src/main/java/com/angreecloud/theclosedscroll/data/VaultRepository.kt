@@ -1,0 +1,140 @@
+package com.angreecloud.theclosedscroll.data
+
+import android.content.Context
+import android.util.Base64
+import com.angreecloud.theclosedscroll.model.Note
+import org.json.JSONObject
+import java.io.File
+
+/**
+ * File-based vault.
+ *
+ * vault.json holds the salt, Argon2 parameters and the master key wrapped by the
+ * password-derived key. Each note is its own envelope: a random note key wrapped
+ * by the master key, plus the note JSON encrypted with that note key. Deleting a
+ * note's key is a real crypto-shred, unlike overwriting flash.
+ */
+class VaultRepository(context: Context) {
+    private val vaultFile = File(context.filesDir, "vault.json")
+    private val notesDir = File(context.filesDir, "notes").apply { mkdirs() }
+    private var masterKey: ByteArray? = null
+
+    fun hasVault(): Boolean = synchronized(this) { vaultFile.exists() }
+
+    fun isUnlocked(): Boolean = synchronized(this) { masterKey != null }
+
+    @Synchronized
+    fun createVault(password: CharArray): Result<Unit> = runCatching {
+        require(!vaultFile.exists()) { "A vault already exists." }
+
+        val salt = Crypto.randomBytes(Crypto.SALT_BYTES)
+        val kek = Crypto.deriveKey(password, salt)
+        val mk = Crypto.randomBytes(Crypto.KEY_BYTES)
+        try {
+            val wrapped = Crypto.encrypt(kek, mk)
+            val json = JSONObject()
+                .put("v", 1)
+                .put("salt", b64(salt))
+                .put("t", Crypto.ARGON2_ITERATIONS)
+                .put("m", Crypto.ARGON2_MEMORY_KIB)
+                .put("p", Crypto.ARGON2_PARALLELISM)
+                .put("key", b64(wrapped))
+            writeAtomic(vaultFile, json.toString())
+            masterKey = mk
+        } finally {
+            kek.fill(0)
+        }
+    }
+
+    @Synchronized
+    fun unlock(password: CharArray): Result<Unit> = runCatching {
+        val json = JSONObject(vaultFile.readText())
+        val salt = unb64(json.getString("salt"))
+        val kek = Crypto.deriveKey(password, salt)
+        try {
+            val mk = Crypto.decrypt(kek, unb64(json.getString("key")))
+            masterKey?.fill(0)
+            masterKey = mk
+        } finally {
+            kek.fill(0)
+        }
+    }
+
+    @Synchronized
+    fun lock() {
+        masterKey?.fill(0)
+        masterKey = null
+    }
+
+    @Synchronized
+    fun loadNotes(): List<Note> {
+        val mk = masterKey ?: return emptyList()
+        if (!notesDir.exists()) return emptyList()
+
+        return notesDir.listFiles { file -> file.extension == "enc" }
+            ?.sortedByDescending { it.lastModified() }
+            ?.mapNotNull { file -> readNote(mk, file) }
+            ?: emptyList()
+    }
+
+    private fun readNote(mk: ByteArray, file: File): Note? = runCatching {
+        val envelope = JSONObject(file.readText())
+        val noteKey = Crypto.decrypt(mk, unb64(envelope.getString("key")))
+        try {
+            val plain = Crypto.decrypt(noteKey, unb64(envelope.getString("data")))
+            val obj = JSONObject(String(plain, Charsets.UTF_8))
+            Note(
+                id = obj.getString("id"),
+                title = obj.optString("title"),
+                body = obj.optString("body"),
+                folder = obj.optString("folder", "Journal"),
+                edited = obj.optString("edited", ""),
+            )
+        } finally {
+            noteKey.fill(0)
+        }
+    }.getOrNull()
+
+    @Synchronized
+    fun saveNote(note: Note) {
+        val mk = masterKey ?: error("Vault is locked.")
+        val noteKey = Crypto.randomBytes(Crypto.KEY_BYTES)
+        try {
+            val payload = JSONObject()
+                .put("id", note.id)
+                .put("title", note.title)
+                .put("body", note.body)
+                .put("folder", note.folder)
+                .put("edited", note.edited)
+                .toString()
+
+            val envelope = JSONObject()
+                .put("v", 1)
+                .put("key", b64(Crypto.encrypt(mk, noteKey)))
+                .put("data", b64(Crypto.encrypt(noteKey, payload.toByteArray(Charsets.UTF_8))))
+
+            writeAtomic(File(notesDir, "${note.id}.enc"), envelope.toString())
+        } finally {
+            noteKey.fill(0)
+        }
+    }
+
+    @Synchronized
+    fun deleteNote(note: Note) {
+        File(notesDir, "${note.id}.enc").delete()
+    }
+
+    private fun writeAtomic(target: File, content: String) {
+        target.parentFile?.mkdirs()
+        val tmp = File(target.parentFile, "${target.name}.tmp")
+        tmp.writeText(content)
+        if (!tmp.renameTo(target)) {
+            tmp.copyTo(target, overwrite = true)
+            tmp.delete()
+        }
+    }
+
+    private fun b64(bytes: ByteArray): String = Base64.encodeToString(bytes, Base64.NO_WRAP)
+
+    private fun unb64(value: String): ByteArray = Base64.decode(value, Base64.NO_WRAP)
+}

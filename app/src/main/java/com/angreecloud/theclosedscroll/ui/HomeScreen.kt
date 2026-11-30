@@ -47,6 +47,7 @@ fun HomeScreen(
     filter: String,
     onFilterChange: (String) -> Unit,
     onOpenFolders: () -> Unit,
+    onOpenSettings: () -> Unit,
     onOpenNote: (Note) -> Unit,
     onNewNote: () -> Unit,
 ) {
@@ -87,7 +88,7 @@ fun HomeScreen(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                IconButton(onClick = { }) {
+                IconButton(onClick = onOpenSettings) {
                     Icon(
                         Icons.Outlined.Settings,
                         contentDescription = "Settings",
@@ -112,14 +113,28 @@ fun HomeScreen(
 
             Spacer(Modifier.height(16.dp))
 
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                items(visible, key = { it.id }) { note ->
-                    NoteCard(note = note, onClick = { onOpenNote(note) })
+            if (visible.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "No notes yet.\nTap + to write one.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    )
+                }
+            } else {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    items(visible, key = { it.id }) { note ->
+                        NoteCard(note = note, onClick = { onOpenNote(note) })
+                    }
                 }
             }
         }

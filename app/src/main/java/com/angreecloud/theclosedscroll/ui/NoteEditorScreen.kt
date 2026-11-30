@@ -1,8 +1,9 @@
 package com.angreecloud.theclosedscroll.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
@@ -232,6 +232,7 @@ fun NoteEditorScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FormattingBar(state: RichTextState) {
     Surface(
@@ -241,11 +242,11 @@ private fun FormattingBar(state: RichTextState) {
             .fillMaxWidth()
             .padding(vertical = 8.dp),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
             modifier = Modifier
-                .horizontalScroll(rememberScrollState())
+                .fillMaxWidth()
                 .padding(horizontal = 6.dp, vertical = 2.dp),
         ) {
             FormatButton("B", bold = true) {
@@ -254,17 +255,26 @@ private fun FormattingBar(state: RichTextState) {
             FormatButton("I", italic = true) {
                 state.toggleSpanStyle(SpanStyle(fontStyle = FontStyle.Italic))
             }
-            FormatButton("S") {
+            FormatButton("U") {
+                state.toggleSpanStyle(SpanStyle(textDecoration = TextDecoration.Underline))
+            }
+            FormatButton("S", strike = true) {
                 state.toggleSpanStyle(SpanStyle(textDecoration = TextDecoration.LineThrough))
             }
             FormatButton("•") { state.toggleUnorderedList() }
             FormatButton("1.") { state.toggleOrderedList() }
-            FormatButton("H1") { state.setHeadingStyle(HeadingStyle.H1) }
-            FormatButton("H2") { state.setHeadingStyle(HeadingStyle.H2) }
+            FormatButton("H1") { toggleHeading(state, HeadingStyle.H1) }
+            FormatButton("H2") { toggleHeading(state, HeadingStyle.H2) }
+            FormatButton("H3") { toggleHeading(state, HeadingStyle.H3) }
             FormatButton("¶") { state.setHeadingStyle(HeadingStyle.Normal) }
             FormatButton("</>") { state.toggleCodeSpan() }
         }
     }
+}
+
+private fun toggleHeading(state: RichTextState, style: HeadingStyle) {
+    val next = if (state.currentHeadingStyle == style) HeadingStyle.Normal else style
+    state.setHeadingStyle(next)
 }
 
 @Composable
@@ -272,6 +282,7 @@ private fun FormatButton(
     label: String,
     bold: Boolean = false,
     italic: Boolean = false,
+    strike: Boolean = false,
     onClick: () -> Unit,
 ) {
     TextButton(
@@ -282,6 +293,7 @@ private fun FormatButton(
             text = label,
             fontWeight = if (bold) FontWeight.Bold else FontWeight.Medium,
             fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
+            textDecoration = if (strike) TextDecoration.LineThrough else null,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
