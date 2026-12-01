@@ -224,7 +224,7 @@ fun SettingsScreen(
             )
         }
         SettingRow(
-            title = "Duress password",
+            title = "Duress PIN",
             subtitle = if (duressConfigured) {
                 "Set. Opens a decoy vault."
             } else {

@@ -53,7 +53,7 @@ class VaultRepository(context: Context) {
         require(vaultFile.exists()) { "Create the main vault first." }
         require(!duressVaultFile.exists()) { "A duress vault already exists." }
         require(tryUnlock(vaultFile, password) == null) {
-            "The duress password must differ from the vault password."
+            "The duress PIN must differ from the vault PIN."
         }
 
         val mk = writeVaultFile(duressVaultFile, password)

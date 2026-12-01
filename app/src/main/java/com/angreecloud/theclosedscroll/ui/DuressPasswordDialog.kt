@@ -37,11 +37,11 @@ fun DuressPasswordDialog(
 
     AlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text("Duress password") },
+        title = { Text("Duress PIN") },
         text = {
             Column {
                 Text(
-                    text = "A second password that opens a decoy vault. It must differ from the real password.",
+                    text = "A second PIN that opens a decoy vault. It must differ from the real PIN.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -49,7 +49,7 @@ fun DuressPasswordDialog(
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
-                    label = { Text("Password") },
+                    label = { Text("PIN") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -59,7 +59,7 @@ fun DuressPasswordDialog(
                 OutlinedTextField(
                     value = confirm,
                     onValueChange = { confirm = it },
-                    label = { Text("Confirm") },
+                    label = { Text("Confirm PIN") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -85,7 +85,7 @@ fun DuressPasswordDialog(
                         return@TextButton
                     }
                     if (password != confirm) {
-                        error = "The passwords don't match."
+                        error = "The PINs don't match."
                         return@TextButton
                     }
                     busy = true
@@ -98,7 +98,7 @@ fun DuressPasswordDialog(
                             onDismiss()
                         } else {
                             error = result.exceptionOrNull()?.message
-                                ?: "Couldn't set the duress password."
+                                ?: "Couldn't set the duress PIN."
                         }
                     }
                 },
