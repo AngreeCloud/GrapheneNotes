@@ -7,6 +7,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.angreecloud.theclosedscroll.data.BiometricVault
 import com.angreecloud.theclosedscroll.data.ReleaseInfo
+import com.angreecloud.theclosedscroll.data.UpdateCheckSchedule
 import com.angreecloud.theclosedscroll.data.UpdateChecker
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -64,10 +65,12 @@ fun TheClosedScrollApp() {
     var showDuressDialog by remember { mutableStateOf(false) }
     var duressConfigured by remember { mutableStateOf(repository.hasDuressVault()) }
     var update by remember { mutableStateOf<ReleaseInfo?>(null) }
+    var updateRefreshToken by remember { mutableStateOf(0) }
+    var lastUpdateCheckAt by remember { mutableStateOf(0L) }
     val appVersion = remember {
         runCatching {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
-        }.getOrNull() ?: "1.0.0"
+        }.getOrNull() ?: "1.0.1"
     }
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -205,15 +208,42 @@ fun TheClosedScrollApp() {
         prompt.authenticate(promptInfo("Cancel"), BiometricPrompt.CryptoObject(cipher))
     }
 
-    LaunchedEffect(settings.checkForUpdates, settings.preReleaseNotifications) {
+    LaunchedEffect(
+        updateRefreshToken,
+        screen,
+        settings.checkForUpdates,
+        settings.preReleaseNotifications,
+    ) {
         if (!settings.checkForUpdates) {
             update = null
             return@LaunchedEffect
         }
+        // Wait until the vault is open; the app should not talk to the network while locked.
+        if (screen != VaultScreen.Unlocked) return@LaunchedEffect
+
+        val now = System.currentTimeMillis()
+        if (!UpdateCheckSchedule.isDue(true, lastUpdateCheckAt, now)) return@LaunchedEffect
+        lastUpdateCheckAt = now
+
         val release = withContext(Dispatchers.IO) {
             UpdateChecker.latest(settings.preReleaseNotifications)
         }
         update = release?.takeIf { UpdateChecker.isNewer(it.version, appVersion) }
+    }
+
+    // A release can appear while the app is merely backgrounded, so retry when
+    // it comes back instead of relying on a single cold-start check.
+    DisposableEffect(lifecycleOwner, screen, settings.checkForUpdates) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_START &&
+                screen == VaultScreen.Unlocked &&
+                settings.checkForUpdates
+            ) {
+                updateRefreshToken++
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     DisposableEffect(lifecycleOwner, screen, settings.autoLockMinutes) {
