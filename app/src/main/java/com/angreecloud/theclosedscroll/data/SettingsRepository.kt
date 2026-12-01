@@ -10,6 +10,7 @@ enum class AppTheme(val label: String) {
     Light("Light"),
     Parchment("Parchment"),
     Slate("Slate"),
+    Graphite("Graphite"),
 }
 
 enum class EditorFont(val label: String) {

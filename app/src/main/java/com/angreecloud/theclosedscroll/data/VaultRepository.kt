@@ -78,7 +78,7 @@ class VaultRepository(context: Context) {
             return@runCatching
         }
 
-        throw IllegalArgumentException("Wrong password")
+        throw IllegalArgumentException("Wrong PIN")
     }
 
     @Synchronized

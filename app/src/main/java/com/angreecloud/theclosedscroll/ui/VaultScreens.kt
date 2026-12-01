@@ -117,7 +117,7 @@ fun VaultUnlockScreen(
             if (notes != null) {
                 onUnlocked(notes)
             } else {
-                error = "Wrong password."
+                error = "Wrong PIN."
             }
         }
     }

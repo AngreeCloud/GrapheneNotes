@@ -5,6 +5,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -44,6 +46,7 @@ import com.angreecloud.theclosedscroll.data.EditorFont
 import com.angreecloud.theclosedscroll.data.HomeLayout
 import com.angreecloud.theclosedscroll.ui.theme.family
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     settings: AppSettings,
@@ -80,7 +83,10 @@ fun SettingsScreen(
         }
 
         SectionLabel("THEME")
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             AppTheme.entries.forEach { theme ->
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(
@@ -324,6 +330,7 @@ private fun AppTheme.previewColor(): Color = when (this) {
     AppTheme.Light -> Color(0xFFF6F0E4)
     AppTheme.Parchment -> Color(0xFFF1E7D3)
     AppTheme.Slate -> Color(0xFF0F141A)
+    AppTheme.Graphite -> Color(0xFF121212)
 }
 
 private fun nextAutoLock(current: Int): Int = when (current) {
