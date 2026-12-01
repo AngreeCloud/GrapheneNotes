@@ -109,7 +109,7 @@ fun TheClosedScrollApp() {
                         }.onFailure {
                             BiometricVault.clear(context)
                             biometricAvailable = false
-                            biometricMessage = "Biometric unlock is no longer available. Use your password."
+                            biometricMessage = "Biometric unlock is no longer available. Use your PIN."
                         }
                     }
 
@@ -129,7 +129,7 @@ fun TheClosedScrollApp() {
         } catch (e: Exception) {
             BiometricVault.clear(context)
             biometricAvailable = false
-            biometricMessage = "Biometric unlock is no longer available. Use your password."
+            biometricMessage = "Biometric unlock is no longer available. Use your PIN."
         }
     }
 

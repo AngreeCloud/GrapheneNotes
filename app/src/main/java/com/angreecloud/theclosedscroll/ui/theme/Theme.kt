@@ -44,6 +44,19 @@ private val ParchmentColors = lightColorScheme(
     error = Color(0xFF8C1D18),
 )
 
+private val GraphiteColors = darkColorScheme(
+    primary = Color(0xFFFFC857),
+    onPrimary = Color(0xFF1A1A1A),
+    background = Color(0xFF121212),
+    onBackground = Color(0xFFF2F2F2),
+    surface = Color(0xFF1C1C1C),
+    onSurface = Color(0xFFF2F2F2),
+    surfaceVariant = Color(0xFF242424),
+    onSurfaceVariant = Color(0xFF9A9A9A),
+    outline = Color(0xFF3A3A3A),
+    error = Color(0xFFFF6B6B),
+)
+
 private val SlateColors = darkColorScheme(
     primary = Color(0xFF6FA8DC),
     onPrimary = Color(0xFF08111A),
@@ -67,6 +80,7 @@ fun TheClosedScrollTheme(
         AppTheme.Light -> LightColors
         AppTheme.Parchment -> ParchmentColors
         AppTheme.Slate -> SlateColors
+        AppTheme.Graphite -> GraphiteColors
     }
     MaterialTheme(
         colorScheme = colors,
