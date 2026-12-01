@@ -13,7 +13,7 @@ No account. No cloud. Nothing to subscribe to.
 
 ## The name
 
-GrapheneNotes is named after **GrapheneOS**, and specifically the duress password incident that made the rounds: a second password that wipes the phone and leaves a decoy behind. I wanted that in a notes app, so the duress PIN here does the same thing — it shreds the real vault and opens a decoy.
+GrapheneNotes is named after **GrapheneOS**, and specifically the duress password incident that made the rounds: a second password that wipes the phone. I wanted that in a notes app, so the duress PIN here does the same thing — it shreds the real vault and opens a decoy.
 
 It's a nod, not an official GrapheneOS app.
 
