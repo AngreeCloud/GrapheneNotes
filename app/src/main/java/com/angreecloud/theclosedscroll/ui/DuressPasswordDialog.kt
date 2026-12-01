@@ -24,7 +24,6 @@ import kotlinx.coroutines.withContext
 fun DuressPasswordDialog(
     onDismiss: () -> Unit,
     onSet: (CharArray) -> Result<Unit>,
-    onSuccess: () -> Unit = {},
 ) {
     var password by remember { mutableStateOf("") }
     var confirm by remember { mutableStateOf("") }
@@ -38,7 +37,7 @@ fun DuressPasswordDialog(
         text = {
             Column {
                 Text(
-                    text = "A second PIN that opens a decoy vault. Setting it here replaces any previous duress PIN. It must differ from your vault PIN.",
+                    text = "A second PIN that wipes every note and unlocks the vault. Setting it here replaces any previous duress PIN. It must differ from your vault PIN.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -84,7 +83,6 @@ fun DuressPasswordDialog(
                         }
                         busy = false
                         if (result.isSuccess) {
-                            onSuccess()
                             onDismiss()
                         } else {
                             error = result.exceptionOrNull()?.message

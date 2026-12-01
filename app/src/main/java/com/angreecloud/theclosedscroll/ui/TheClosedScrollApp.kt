@@ -70,7 +70,7 @@ fun TheClosedScrollApp() {
     val appVersion = remember {
         runCatching {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
-        }.getOrNull() ?: "1.1.0"
+        }.getOrNull() ?: "1.2.0"
     }
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -328,15 +328,6 @@ fun TheClosedScrollApp() {
             DuressPasswordDialog(
                 onDismiss = { showDuressDialog = false },
                 onSet = { password -> repository.createDuressVault(password) },
-                onSuccess = {
-                    // Resetting the duress PIN from the decoy vault invalidates the
-                    // notes it was showing, so force a fresh unlock.
-                    if (repository.isDuressMode()) {
-                        repository.lock()
-                        notes.clear()
-                        screen = VaultScreen.Locked
-                    }
-                },
             )
         }
 
