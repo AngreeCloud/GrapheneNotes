@@ -73,4 +73,3 @@ It opens with a **PIN** or your fingerprint. You set the PIN on first launch, in
 ---
 
 <p align="center"><sub>Inspired by Xiaomi Notes' layout, not its privacy policy.</sub></p>
-<p align="center"><sub>Xiaomi Notes is free — the subscription and paywall comments are about the other online note apps.</sub></p>
