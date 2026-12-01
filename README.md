@@ -17,6 +17,18 @@ GrapheneNotes is named after **GrapheneOS**, and specifically the duress passwor
 
 It's a nod, not an official GrapheneOS app.
 
+## Screens
+
+![GrapheneNotes screens](screenshots/poster.png)
+
+<p align="center">
+  <a href="screenshots/unlock.png">Unlock</a> ·
+  <a href="screenshots/home.png">Library</a> ·
+  <a href="screenshots/folders.png">Folders</a> ·
+  <a href="screenshots/editor.png">Editor</a> ·
+  <a href="screenshots/customise.png">Customise</a>
+</p>
+
 ## Unlock
 
 It opens with a **PIN** or your fingerprint. You set the PIN on first launch, inside the app. **Don't keep it in a password manager** — it's the only key to the vault, and the only copy should be in your head.
