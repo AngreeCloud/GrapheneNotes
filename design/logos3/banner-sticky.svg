@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-label="GrapheneNotes banner — graphite and amber sticky note">
+  <rect width="1200" height="360" fill="#121212"/>
+  <g transform="rotate(-3 170 175)">
+    <path d="M95 80 H245 V240 L215 270 H95 Z" fill="#F2F2F2"/>
+    <path d="M245 240 L215 270 V240 Z" fill="#C9C9C9"/>
+    <rect x="95" y="80" width="150" height="34" fill="#FFC857"/>
+    <line x1="125" y1="155" x2="215" y2="155" stroke="#2A2A2A" stroke-width="8" stroke-linecap="round"/>
+    <line x1="125" y1="190" x2="215" y2="190" stroke="#2A2A2A" stroke-width="8" stroke-linecap="round"/>
+    <line x1="125" y1="225" x2="185" y2="225" stroke="#2A2A2A" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <text x="330" y="182" font-family="Georgia, 'Times New Roman', serif" font-size="64" fill="#F2F2F2">GrapheneNotes</text>
+  <text x="334" y="236" font-family="Helvetica, Arial, sans-serif" font-size="19" letter-spacing="3" fill="#9A9A9A">PIN UNLOCK · LOCAL-FIRST · ENCRYPTED</text>
+</svg>

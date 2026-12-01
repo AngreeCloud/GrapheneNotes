@@ -1,10 +1,12 @@
-# Internal product documents — kept out of the repository for now.
-# Only non-document files (code, design assets, config) are versionable.
-docs/
-*.md
+# Documentation is tracked.
 
 # Design exports
 design/*.png
+
+# Design drafts: keep only the README banner
+design/logos3/*
+!design/logos3/banner-sticky.png
+!design/logos3/banner-sticky.svg
 
 # Android build output
 local.properties
