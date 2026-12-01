@@ -19,10 +19,12 @@ enum class VaultMode { Normal, Duress }
  * password and shows a decoy note space. It is a separate master key and directory.
  */
 class VaultRepository(context: Context) {
-    private val vaultFile = File(context.filesDir, "vault.json")
-    private val duressVaultFile = File(context.filesDir, "duress_vault.json")
-    private val normalNotesDir = File(context.filesDir, "notes").apply { mkdirs() }
-    private val duressNotesDir = File(context.filesDir, "notes_duress").apply { mkdirs() }
+    private val filesDir = context.filesDir
+    private val vaultFile = File(filesDir, "vault.json")
+    private val duressVaultFile = File(filesDir, "duress_vault.json")
+    private val biometricFile = File(filesDir, "biometric.json")
+    private val normalNotesDir = File(filesDir, "notes").apply { mkdirs() }
+    private val duressNotesDir = File(filesDir, "notes_duress").apply { mkdirs() }
 
     private var masterKey: ByteArray? = null
     private var mode = VaultMode.Normal
@@ -30,7 +32,7 @@ class VaultRepository(context: Context) {
     private fun activeNotesDir(): File =
         if (mode == VaultMode.Duress) duressNotesDir else normalNotesDir
 
-    fun hasVault(): Boolean = synchronized(this) { vaultFile.exists() }
+    fun hasVault(): Boolean = synchronized(this) { vaultFile.exists() || duressVaultFile.exists() }
 
     fun hasDuressVault(): Boolean = synchronized(this) { duressVaultFile.exists() }
 
@@ -72,6 +74,9 @@ class VaultRepository(context: Context) {
 
         val duress = tryUnlock(duressVaultFile, password)
         if (duress != null) {
+            // The duress PIN is a panic wipe: destroy the real vault and notes,
+            // then unlock the decoy space so the app still looks normal.
+            panicWipe()
             masterKey?.fill(0)
             masterKey = duress
             mode = VaultMode.Duress
@@ -79,6 +84,14 @@ class VaultRepository(context: Context) {
         }
 
         throw IllegalArgumentException("Wrong PIN")
+    }
+
+    private fun panicWipe() {
+        normalNotesDir.listFiles()?.forEach { file -> SecureDelete.shred(file) }
+        normalNotesDir.delete()
+        SecureDelete.shred(vaultFile)
+        biometricFile.delete()
+        File(filesDir, "vault.json.tmp").delete()
     }
 
     @Synchronized
