@@ -96,6 +96,7 @@ app/src/main/java/com/angreecloud/theclosedscroll/
 
 - `SecureDeleteTest` covers overwrite length/content, shred deletion, missing files, and zero-pass behaviour (4 tests).
 - Emulator flows exercised: vault setup, PIN unlock, biometric unlock, duress panic wipe and decoy, table persistence, search, deletion, auto-lock, settings persistence, and theme switching.
+- CI runs the unit tests and a debug build on every pull request and on `main`. When a pull request only changes documentation (`*.md`, `docs/`, `screenshots/`, `LICENSE`, or issue templates), it still reports a green `test` check but skips the Gradle steps.
 
 ## Build
 
