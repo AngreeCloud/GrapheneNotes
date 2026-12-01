@@ -63,14 +63,14 @@ fun TheClosedScrollApp() {
     var biometricAvailable by remember { mutableStateOf(false) }
     var biometricMessage by remember { mutableStateOf<String?>(null) }
     var showDuressDialog by remember { mutableStateOf(false) }
-    var duressConfigured by remember { mutableStateOf(repository.hasDuressVault()) }
+    var showChangePinDialog by remember { mutableStateOf(false) }
     var update by remember { mutableStateOf<ReleaseInfo?>(null) }
     var updateRefreshToken by remember { mutableStateOf(0) }
     var lastUpdateCheckAt by remember { mutableStateOf(0L) }
     val appVersion = remember {
         runCatching {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
-        }.getOrNull() ?: "1.0.1"
+        }.getOrNull() ?: "1.1.0"
     }
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -317,7 +317,7 @@ fun TheClosedScrollApp() {
                 },
                 biometricAvailable = biometricSupported,
                 onToggleBiometric = { enabled -> setBiometric(enabled) },
-                duressConfigured = duressConfigured,
+                onOpenChangePin = { showChangePinDialog = true },
                 onOpenDuress = { showDuressDialog = true },
                 appVersion = appVersion,
                 update = update,
@@ -327,10 +327,24 @@ fun TheClosedScrollApp() {
         if (showDuressDialog) {
             DuressPasswordDialog(
                 onDismiss = { showDuressDialog = false },
-                onSet = { password ->
-                    repository.createDuressVault(password).also { result ->
-                        if (result.isSuccess) duressConfigured = true
+                onSet = { password -> repository.createDuressVault(password) },
+                onSuccess = {
+                    // Resetting the duress PIN from the decoy vault invalidates the
+                    // notes it was showing, so force a fresh unlock.
+                    if (repository.isDuressMode()) {
+                        repository.lock()
+                        notes.clear()
+                        screen = VaultScreen.Locked
                     }
+                },
+            )
+        }
+
+        if (showChangePinDialog) {
+            ChangePinDialog(
+                onDismiss = { showChangePinDialog = false },
+                onChange = { current, newPin ->
+                    repository.changePassword(current, newPin)
                 },
             )
         }
@@ -347,7 +361,7 @@ private fun NotesApp(
     onLock: () -> Unit,
     biometricAvailable: Boolean,
     onToggleBiometric: (Boolean) -> Unit,
-    duressConfigured: Boolean,
+    onOpenChangePin: () -> Unit,
     onOpenDuress: () -> Unit,
     appVersion: String,
     update: ReleaseInfo?,
@@ -416,7 +430,7 @@ private fun NotesApp(
             onLock = onLock,
             biometricAvailable = biometricAvailable,
             onToggleBiometric = onToggleBiometric,
-            duressConfigured = duressConfigured,
+            onChangePin = onOpenChangePin,
             onDuressClick = onOpenDuress,
             appVersion = appVersion,
             update = update,

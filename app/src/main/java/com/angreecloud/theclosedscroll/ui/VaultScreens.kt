@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.angreecloud.theclosedscroll.data.PinPolicy
 import com.angreecloud.theclosedscroll.model.Note
 import kotlinx.coroutines.launch
 
@@ -59,12 +60,12 @@ fun VaultSetupScreen(
 
     fun submit() {
         error = null
-        if (password.length < 8) {
-            error = "Use at least 8 characters."
+        if (!PinPolicy.isValid(password)) {
+            error = "Use 4–16 digits."
             return
         }
         if (password != confirm) {
-            error = "The passwords don't match."
+            error = "The PINs don't match."
             return
         }
         if (busy) return
@@ -82,11 +83,11 @@ fun VaultSetupScreen(
 
     VaultAuthLayout(
         title = "Set your PIN",
-        subtitle = "Choose a PIN you can remember. Set it up here, in the app — don't store it in a password manager.",
+        subtitle = "Choose a 4–16 digit PIN you can remember. Set it up here, in the app — don't store it in a password manager.",
     ) {
-        PasswordField(value = password, onValueChange = { password = it }, label = "PIN")
+        PinField(value = password, onValueChange = { password = it }, label = "PIN")
         Spacer(Modifier.height(12.dp))
-        PasswordField(value = confirm, onValueChange = { confirm = it }, label = "Confirm PIN")
+        PinField(value = confirm, onValueChange = { confirm = it }, label = "Confirm PIN")
         ErrorText(error)
         Spacer(Modifier.height(20.dp))
         AuthButton(text = "Set PIN", busy = busy, onClick = ::submit)
@@ -104,11 +105,21 @@ fun VaultUnlockScreen(
     var password by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var textMode by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     fun submit() {
         if (busy) return
         error = null
+        if (!textMode && !PinPolicy.isValid(password)) {
+            error = "Use 4–16 digits."
+            return
+        }
+        if (textMode && password.isEmpty()) {
+            error = "Enter your password."
+            return
+        }
         busy = true
         scope.launch {
             val result = onUnlock(password.toCharArray())
@@ -118,16 +129,50 @@ fun VaultUnlockScreen(
                 onUnlocked(notes)
             } else {
                 error = "Wrong PIN."
+                failed = true
             }
         }
     }
 
     VaultAuthLayout(
         title = "Vault locked",
-        subtitle = "Enter your PIN to open it.",
+        subtitle = if (textMode) {
+            "Enter the password you set in an earlier version."
+        } else {
+            "Enter your 4–16 digit PIN to open it."
+        },
     ) {
-        PasswordField(value = password, onValueChange = { password = it }, label = "PIN")
+        PinField(
+            value = password,
+            onValueChange = { password = it },
+            label = if (textMode) "Password" else "PIN",
+            digitsOnly = !textMode,
+        )
         ErrorText(error)
+        if (failed && !textMode) {
+            TextButton(onClick = {
+                textMode = true
+                password = ""
+                error = null
+                failed = false
+            }) {
+                Text(
+                    text = "Use a text password",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else if (textMode) {
+            TextButton(onClick = {
+                textMode = false
+                password = ""
+                error = null
+            }) {
+                Text(
+                    text = "Use the number pad",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         Spacer(Modifier.height(20.dp))
         AuthButton(text = "Unlock", busy = busy, onClick = ::submit)
 
@@ -192,18 +237,23 @@ private fun VaultAuthLayout(
 }
 
 @Composable
-private fun PasswordField(
+internal fun PinField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
+    digitsOnly: Boolean = true,
 ) {
     OutlinedTextField(
         value = value,
-        onValueChange = onValueChange,
+        onValueChange = { raw ->
+            onValueChange(if (digitsOnly) PinPolicy.sanitize(raw) else raw.take(64))
+        },
         label = { Text(label) },
         singleLine = true,
         visualTransformation = PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        keyboardOptions = KeyboardOptions(
+            keyboardType = if (digitsOnly) KeyboardType.NumberPassword else KeyboardType.Password,
+        ),
         modifier = Modifier.fillMaxWidth(),
     )
 }

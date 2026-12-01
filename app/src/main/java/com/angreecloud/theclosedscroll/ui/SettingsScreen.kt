@@ -58,9 +58,9 @@ fun SettingsScreen(
     onLock: () -> Unit,
     biometricAvailable: Boolean = false,
     onToggleBiometric: (Boolean) -> Unit = {},
-    duressConfigured: Boolean = false,
+    onChangePin: () -> Unit = {},
     onDuressClick: () -> Unit = {},
-    appVersion: String = "0.1.0",
+    appVersion: String = "1.1.0",
     update: ReleaseInfo? = null,
 ) {
     val uriHandler = LocalUriHandler.current
@@ -262,13 +262,20 @@ fun SettingsScreen(
             )
         }
         SettingRow(
+            title = "Change PIN",
+            subtitle = "Update the PIN that opens your vault.",
+            onClick = onChangePin,
+        ) {
+            Text(
+                text = "›",
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        SettingRow(
             title = "Duress PIN",
-            subtitle = if (duressConfigured) {
-                "Set. Opens a decoy vault."
-            } else {
-                "Not set."
-            },
-            onClick = if (duressConfigured) null else onDuressClick,
+            subtitle = "Click to set up duress password.",
+            onClick = onDuressClick,
         ) {
             Icon(
                 Icons.Outlined.Lock,

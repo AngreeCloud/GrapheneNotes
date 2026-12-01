@@ -13,7 +13,7 @@ No account. No cloud. Nothing to subscribe to.
 
 ## The name
 
-GrapheneNotes is named after **GrapheneOS**, and specifically the duress password incident that made the rounds: a second password that wipes the phone. I wanted that in a notes app, so the duress PIN here does the same thing — it shreds the real vault and opens a decoy.
+GrapheneNotes is named after **GrapheneOS**, and specifically the duress password incident that made the rounds: a second password that wipes the phone. I wanted that in a notes app, so the duress PIN here erases the real notes and opens a decoy. Unlike a phone wipe, the real PIN is not destroyed — it still opens the now-empty vault.
 
 It's a nod, not an official GrapheneOS app.
 
@@ -32,11 +32,11 @@ It's a nod, not an official GrapheneOS app.
 
 ## Unlock
 
-It opens with a **PIN** or your fingerprint. You set the PIN on first launch, inside the app. **Don't keep it in a password manager** — it's the only key to the vault, and the only copy should be in your head.
+It opens with a **4–16 digit PIN** or your fingerprint. You set the PIN on first launch, inside the app. **Don't keep it in a password manager** — it's the only key to the vault, and the only copy should be in your head.
 
 - **PIN unlock** — Argon2id stretches the PIN; the vault key is never stored.
 - **Fingerprint** — optional, through the Android Keystore. The PIN still works as the fallback.
-- **Duress PIN** — no note sharing here. Enter the duress PIN and the real notes go to hell; a decoy vault opens in their place.
+- **Duress PIN** — no note sharing here. Enter the duress PIN and the real notes are erased; a decoy vault opens in their place, while your real PIN still opens the empty vault later. Set or replace it from Customise; the app never says whether one is already configured.
 - **Auto-lock** — the vault locks itself after it's been in the background.
 
 <p align="center">
@@ -53,7 +53,8 @@ It opens with a **PIN** or your fingerprint. You set the PIN on first launch, in
 - Folders, a card grid or list, and local search.
 - PIN unlock with Argon2id; notes at rest as AES-256-GCM ciphertext.
 - Optional fingerprint unlock through the Keystore.
-- A duress PIN that wipes the real vault and opens a decoy.
+- A duress PIN that erases the real notes and opens a decoy, without destroying the real PIN.
+- Change PIN from Customise; only the key wrapping is rewritten, never the notes.
 - Auto-lock after the app has been in the background.
 - Optional update checks, off by default; the app contacts GitHub only when enabled.
 - A table block alongside the rich text, encrypted with the note.
