@@ -26,7 +26,8 @@ It's a nod, not an official GrapheneOS app.
   <a href="screenshots/home.png">Library</a> ·
   <a href="screenshots/folders.png">Folders</a> ·
   <a href="screenshots/editor.png">Editor</a> ·
-  <a href="screenshots/customise.png">Customise</a>
+  <a href="screenshots/customise.png">Customise</a> ·
+  <a href="screenshots/about.png">About</a>
 </p>
 
 ## Unlock
