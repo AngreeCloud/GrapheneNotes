@@ -54,7 +54,7 @@ app/src/main/java/com/angreecloud/theclosedscroll/
 
 - Argon2id: 64 MiB memory, 3 iterations, parallelism 1, 32-byte output.
 - AES-256-GCM, 12-byte random nonce, 128-bit tag.
-- A random 32-byte master key is wrapped by the password-derived key; changing the PIN only re-wraps that key.
+- A random 32-byte master key is wrapped by the password-derived key; changing the PIN only re-wraps that key, using a fresh salt.
 - Each note gets its own random key, wrapped by the master key. The content is encrypted with the note key.
 - Secure delete destroys the per-note key along with the file, so a deleted note is a crypto-shred.
 - Biometric unlock uses an Android Keystore AES key with `setUserAuthenticationRequired(true)` and `setInvalidatedByBiometricEnrollment(true)`. It wraps the master key; the PIN remains the fallback.
@@ -62,10 +62,13 @@ app/src/main/java/com/angreecloud/theclosedscroll/
 ## Unlock and duress
 
 - The normal PIN unlocks `vault.json` and uses `notes/`.
-- The duress PIN is checked against `duress_vault.json`. On a match it **panic-wipes** the real vault: it shreds every file in `notes/`, shreds `vault.json`, removes the biometric envelope, and then unlocks the decoy `notes_duress/`.
-- `hasVault()` is true if either vault exists, so after a wipe the app opens to the decoy instead of asking to create a new vault.
-- The duress PIN must differ from the real PIN and is configured in Customise.
-- Panic wipe is irreversible by design.
+- The duress PIN is checked against `duress_vault.json`. On a match it shreds every file in `notes/`, then unlocks the decoy `notes_duress/`.
+- `vault.json` and the biometric envelope are left intact, so the real PIN still opens the real vault (now empty) and fingerprint unlock keeps working. Only the note content is erased.
+- `hasVault()` is true if either vault exists, so the app never falls back to setup after a duress unlock.
+- The duress PIN must differ from the real PIN. Setting it again overwrites the previous duress vault and clears the old decoy notes; Customise does not reveal whether one is configured.
+- The note erase is irreversible; the real PIN is not.
+- Changing the real PIN requires the current PIN and re-wraps the same master key with a new salt. Notes, the duress vault, and biometrics are unaffected. The new PIN must also differ from the duress PIN.
+- New PINs are 4–16 digits. The unlock screen accepts legacy text passwords from earlier builds behind a fallback link.
 
 ## Updates
 

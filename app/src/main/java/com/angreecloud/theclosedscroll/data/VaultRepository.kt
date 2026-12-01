@@ -17,12 +17,14 @@ enum class VaultMode { Normal, Duress }
  *
  * A second optional vault (duress_vault.json + notes_duress/) opens with a duress
  * password and shows a decoy note space. It is a separate master key and directory.
+ *
+ * Entering the duress PIN erases the normal notes but keeps vault.json, so the
+ * real PIN still opens the (empty) vault later.
  */
 class VaultRepository(context: Context) {
     private val filesDir = context.filesDir
     private val vaultFile = File(filesDir, "vault.json")
     private val duressVaultFile = File(filesDir, "duress_vault.json")
-    private val biometricFile = File(filesDir, "biometric.json")
     private val normalNotesDir = File(filesDir, "notes").apply { mkdirs() }
     private val duressNotesDir = File(filesDir, "notes_duress").apply { mkdirs() }
 
@@ -34,8 +36,6 @@ class VaultRepository(context: Context) {
 
     fun hasVault(): Boolean = synchronized(this) { vaultFile.exists() || duressVaultFile.exists() }
 
-    fun hasDuressVault(): Boolean = synchronized(this) { duressVaultFile.exists() }
-
     fun isDuressMode(): Boolean = synchronized(this) { mode == VaultMode.Duress }
 
     fun isUnlocked(): Boolean = synchronized(this) { masterKey != null }
@@ -43,6 +43,7 @@ class VaultRepository(context: Context) {
     @Synchronized
     fun createVault(password: CharArray): Result<Unit> = runCatching {
         require(!vaultFile.exists()) { "A vault already exists." }
+        require(PinPolicy.isValid(String(password))) { "Use 4–16 digits." }
 
         val mk = writeVaultFile(vaultFile, password)
         masterKey?.fill(0)
@@ -53,13 +54,42 @@ class VaultRepository(context: Context) {
     @Synchronized
     fun createDuressVault(password: CharArray): Result<Unit> = runCatching {
         require(vaultFile.exists()) { "Create the main vault first." }
-        require(!duressVaultFile.exists()) { "A duress vault already exists." }
+        require(PinPolicy.isValid(String(password))) { "Use 4–16 digits." }
         require(tryUnlock(vaultFile, password) == null) {
-            "The duress PIN must differ from the vault PIN."
+            "Choose a duress PIN that differs from your vault PIN."
         }
 
+        // Setting the duress PIN again replaces the old one. Decoy notes were
+        // encrypted with the old key, so they cannot be read with the new one.
         val mk = writeVaultFile(duressVaultFile, password)
-        mk.fill(0)
+        wipeDuressNotes()
+        if (mode == VaultMode.Duress) {
+            masterKey?.fill(0)
+            masterKey = mk
+        } else {
+            mk.fill(0)
+        }
+    }
+
+    @Synchronized
+    fun changePassword(current: CharArray, newPassword: CharArray): Result<Unit> = runCatching {
+        require(mode == VaultMode.Normal) { "Open your main vault to change its PIN." }
+        val mk = masterKey ?: throw IllegalStateException("Unlock the vault first.")
+        require(PinPolicy.isValid(String(newPassword))) { "Use 4–16 digits." }
+        require(!newPassword.contentEquals(current)) { "Choose a new PIN." }
+
+        val currentKey = tryUnlock(vaultFile, current)
+            ?: throw IllegalArgumentException("Wrong PIN.")
+        try {
+            require(currentKey.contentEquals(mk)) { "Wrong PIN." }
+            require(tryUnlock(duressVaultFile, newPassword) == null) {
+                "Choose a PIN that differs from your duress PIN."
+            }
+            // The master key stays the same, so notes and biometrics keep working.
+            writeVaultEnvelope(vaultFile, newPassword, mk)
+        } finally {
+            currentKey.fill(0)
+        }
     }
 
     @Synchronized
@@ -74,9 +104,9 @@ class VaultRepository(context: Context) {
 
         val duress = tryUnlock(duressVaultFile, password)
         if (duress != null) {
-            // The duress PIN is a panic wipe: destroy the real vault and notes,
-            // then unlock the decoy space so the app still looks normal.
-            panicWipe()
+            // The duress PIN erases the real notes but leaves vault.json intact,
+            // so the real PIN still opens the (now empty) vault later.
+            wipeNormalNotes()
             masterKey?.fill(0)
             masterKey = duress
             mode = VaultMode.Duress
@@ -86,12 +116,16 @@ class VaultRepository(context: Context) {
         throw IllegalArgumentException("Wrong PIN")
     }
 
-    private fun panicWipe() {
+    private fun wipeNormalNotes() {
         normalNotesDir.listFiles()?.forEach { file -> SecureDelete.shred(file) }
         normalNotesDir.delete()
-        SecureDelete.shred(vaultFile)
-        biometricFile.delete()
         File(filesDir, "vault.json.tmp").delete()
+    }
+
+    private fun wipeDuressNotes() {
+        duressNotesDir.listFiles()?.forEach { file -> SecureDelete.shred(file) }
+        duressNotesDir.delete()
+        duressNotesDir.mkdirs()
     }
 
     @Synchronized
@@ -194,9 +228,14 @@ class VaultRepository(context: Context) {
     }
 
     private fun writeVaultFile(target: File, password: CharArray): ByteArray {
+        val mk = Crypto.randomBytes(Crypto.KEY_BYTES)
+        writeVaultEnvelope(target, password, mk)
+        return mk
+    }
+
+    private fun writeVaultEnvelope(target: File, password: CharArray, mk: ByteArray) {
         val salt = Crypto.randomBytes(Crypto.SALT_BYTES)
         val kek = Crypto.deriveKey(password, salt)
-        val mk = Crypto.randomBytes(Crypto.KEY_BYTES)
         try {
             val wrapped = Crypto.encrypt(kek, mk)
             val json = JSONObject()
@@ -207,7 +246,6 @@ class VaultRepository(context: Context) {
                 .put("p", Crypto.ARGON2_PARALLELISM)
                 .put("key", b64(wrapped))
             writeAtomic(target, json.toString())
-            return mk
         } finally {
             kek.fill(0)
         }
