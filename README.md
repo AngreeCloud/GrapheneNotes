@@ -13,7 +13,7 @@ No account. No cloud. Nothing to subscribe to.
 
 ## The name
 
-GrapheneNotes is named after **GrapheneOS**, specifically its duress password feature. I wanted that in a notes app: the duress PIN erases the notes and opens an empty vault.
+GrapheneNotes is named after **GrapheneOS**, and specifically the duress password incident that made the rounds: a second password that wipes the phone. I wanted that in a notes app, so the duress PIN here erases the notes and opens an empty vault.
 
 It's a nod, not an official GrapheneOS app.
 
