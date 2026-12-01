@@ -32,6 +32,8 @@ data class AppSettings(
     val autoLockMinutes: Int = 1,
     val telemetry: Boolean = false,
     val biometricEnabled: Boolean = false,
+    val checkForUpdates: Boolean = false,
+    val preReleaseNotifications: Boolean = false,
 )
 
 class SettingsRepository(context: Context) {
@@ -49,6 +51,8 @@ class SettingsRepository(context: Context) {
             .putInt("autoLock", settings.autoLockMinutes)
             .putBoolean("telemetry", settings.telemetry)
             .putBoolean("biometric", settings.biometricEnabled)
+            .putBoolean("checkUpdates", settings.checkForUpdates)
+            .putBoolean("preRelease", settings.preReleaseNotifications)
             .apply()
     }
 
@@ -59,6 +63,8 @@ class SettingsRepository(context: Context) {
         autoLockMinutes = prefs.getInt("autoLock", 1),
         telemetry = prefs.getBoolean("telemetry", false),
         biometricEnabled = prefs.getBoolean("biometric", false),
+        checkForUpdates = prefs.getBoolean("checkUpdates", false),
+        preReleaseNotifications = prefs.getBoolean("preRelease", false),
     )
 
     private inline fun <reified T : Enum<T>> String?.toEnum(fallback: T): T =

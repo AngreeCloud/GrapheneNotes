@@ -12,6 +12,7 @@ The name is a nod to GrapheneOS and its duress password feature — a second pas
 - AGP 9.5.3, Gradle 9.9.3, Kotlin 2.4.21, Compose BOM 2026.09.00
 - minSdk 26, compileSdk/targetSdk 37
 - `androidx.biometric` + Android Keystore
+- `android.permission.INTERNET` (optional update checks only)
 - Argon2Kt (Argon2id) + AES-256-GCM
 - `richeditor-compose` for rich text
 - JUnit 4 for unit tests
@@ -66,6 +67,14 @@ app/src/main/java/com/angreecloud/theclosedscroll/
 - The duress PIN must differ from the real PIN and is configured in Customise.
 - Panic wipe is irreversible by design.
 
+## Updates
+
+- Update checks are off by default in Customise.
+- When enabled, `UpdateChecker` calls the GitHub Releases API: `/releases/latest` for stable releases, or `/releases` when pre-releases are allowed.
+- No note content or identifiers are sent; GitHub receives standard request metadata.
+- If a release is newer than the installed version, Customise shows an **App Update** card that links to the release.
+- The `INTERNET` permission exists only for this opt-in feature.
+
 ## Features
 
 - PIN unlock with Argon2id; optional fingerprint unlock.
@@ -77,7 +86,11 @@ app/src/main/java/com/angreecloud/theclosedscroll/
 - Themes: Dark, Light, Parchment, Slate, Graphite & Amber.
 - Typefaces: Parchment Serif, Clean Sans, Typewriter, Comic.
 - Layout: two-column grid or list.
-- No telemetry; the telemetry switch is a placeholder.
+- No telemetry; network access is limited to the optional update check.
+
+## Repository rules
+
+`main` is protected by a GitHub ruleset. Changes land through pull requests; direct pushes, force pushes, and deletion of `main` are blocked. Bug and idea issue forms are required (blank issues are disabled), and `CONTRIBUTING.md` documents the workflow.
 
 ## Testing
 

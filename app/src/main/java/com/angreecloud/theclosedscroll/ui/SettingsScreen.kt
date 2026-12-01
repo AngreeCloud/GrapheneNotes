@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,6 +46,7 @@ import com.angreecloud.theclosedscroll.data.AppSettings
 import com.angreecloud.theclosedscroll.data.AppTheme
 import com.angreecloud.theclosedscroll.data.EditorFont
 import com.angreecloud.theclosedscroll.data.HomeLayout
+import com.angreecloud.theclosedscroll.data.ReleaseInfo
 import com.angreecloud.theclosedscroll.ui.theme.family
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -57,7 +60,12 @@ fun SettingsScreen(
     onToggleBiometric: (Boolean) -> Unit = {},
     duressConfigured: Boolean = false,
     onDuressClick: () -> Unit = {},
+    appVersion: String = "0.1.0",
+    update: ReleaseInfo? = null,
 ) {
+    val uriHandler = LocalUriHandler.current
+    val availableUpdate = update
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -80,6 +88,30 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground,
             )
+        }
+
+        if (availableUpdate != null) {
+            Surface(
+                color = MaterialTheme.colorScheme.primary,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 16.dp)
+                    .clickable { uriHandler.openUri(availableUpdate.url) },
+            ) {
+                Column(Modifier.padding(20.dp)) {
+                    Text(
+                        text = "App Update",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                    Text(
+                        text = "Version ${availableUpdate.version} is available. Tap to open the release.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
+                    )
+                }
+            }
         }
 
         SectionLabel("THEME")
@@ -269,9 +301,50 @@ fun SettingsScreen(
             )
         }
 
+        SectionLabel("OPEN SOURCE")
+        InfoIsland {
+            LinkRow("GitHub Repository", "AngreeCloud/GrapheneNotes") {
+                uriHandler.openUri("https://github.com/AngreeCloud/GrapheneNotes")
+            }
+            IslandDivider()
+            LinkRow("License", "MIT") {
+                uriHandler.openUri("https://github.com/AngreeCloud/GrapheneNotes/blob/main/LICENSE")
+            }
+            IslandDivider()
+            LinkRow("Privacy Policy", "What is stored, and what is not") {
+                uriHandler.openUri("https://github.com/AngreeCloud/GrapheneNotes/blob/main/PRIVACY.md")
+            }
+            IslandDivider()
+            LinkRow("Third-Party software", "Libraries and licences") {
+                uriHandler.openUri("https://github.com/AngreeCloud/GrapheneNotes/blob/main/THIRD_PARTY.md")
+            }
+        }
+
+        SectionLabel("UPDATES")
+        InfoIsland {
+            LinkRow("Version", appVersion) {
+                uriHandler.openUri("https://github.com/AngreeCloud/GrapheneNotes/releases/latest")
+            }
+            IslandDivider()
+            ToggleRow(
+                title = "Check for updates",
+                subtitle = "Off by default. Contacts GitHub only when on.",
+                checked = settings.checkForUpdates,
+                onCheckedChange = { value -> onUpdate { it.copy(checkForUpdates = value) } },
+            )
+            IslandDivider()
+            ToggleRow(
+                title = "Pre-release notifications",
+                subtitle = "Include beta releases when checking.",
+                checked = settings.preReleaseNotifications,
+                enabled = settings.checkForUpdates,
+                onCheckedChange = { value -> onUpdate { it.copy(preReleaseNotifications = value) } },
+            )
+        }
+
         Spacer(Modifier.height(24.dp))
         Text(
-            text = "GrapheneNotes 0.1",
+            text = "GrapheneNotes $appVersion",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -286,6 +359,91 @@ private fun SectionLabel(text: String) {
         style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 2.sp),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 24.dp, bottom = 10.dp),
+    )
+}
+
+@Composable
+private fun InfoIsland(content: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(content = content)
+    }
+}
+
+@Composable
+private fun LinkRow(title: String, subtitle: String, onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(
+            text = "›",
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun ToggleRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    enabled: Boolean = true,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(
+            checked = checked,
+            enabled = enabled,
+            onCheckedChange = onCheckedChange,
+        )
+    }
+}
+
+@Composable
+private fun IslandDivider() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp)
+            .height(1.dp)
+            .background(MaterialTheme.colorScheme.outline),
     )
 }
 
