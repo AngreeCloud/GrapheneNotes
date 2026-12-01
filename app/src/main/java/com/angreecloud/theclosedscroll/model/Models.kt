@@ -41,10 +41,3 @@ data class Folder(
     val name: String,
     val count: Int,
 )
-
-val sampleFolders = listOf(
-    Folder("Book", 12),
-    Folder("Work", 4),
-    Folder("Ideas", 8),
-    Folder("Journal", 21),
-)

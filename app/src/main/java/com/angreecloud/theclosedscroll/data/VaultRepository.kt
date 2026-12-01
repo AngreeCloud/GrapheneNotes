@@ -6,21 +6,35 @@ import com.angreecloud.theclosedscroll.model.Note
 import org.json.JSONObject
 import java.io.File
 
+enum class VaultMode { Normal, Duress }
+
 /**
  * File-based vault.
  *
  * vault.json holds the salt, Argon2 parameters and the master key wrapped by the
  * password-derived key. Each note is its own envelope: a random note key wrapped
- * by the master key, plus the note JSON encrypted with that note key. Deleting a
- * note's key is a real crypto-shred, unlike overwriting flash.
+ * by the master key, plus the note JSON encrypted with that note key.
+ *
+ * A second optional vault (duress_vault.json + notes_duress/) opens with a duress
+ * password and shows a decoy note space. It is a separate master key and directory.
  */
 class VaultRepository(context: Context) {
     private val vaultFile = File(context.filesDir, "vault.json")
-    private val notesDir = File(context.filesDir, "notes").apply { mkdirs() }
+    private val duressVaultFile = File(context.filesDir, "duress_vault.json")
+    private val normalNotesDir = File(context.filesDir, "notes").apply { mkdirs() }
+    private val duressNotesDir = File(context.filesDir, "notes_duress").apply { mkdirs() }
+
     private var masterKey: ByteArray? = null
-    private val secureRandom = java.security.SecureRandom()
+    private var mode = VaultMode.Normal
+
+    private fun activeNotesDir(): File =
+        if (mode == VaultMode.Duress) duressNotesDir else normalNotesDir
 
     fun hasVault(): Boolean = synchronized(this) { vaultFile.exists() }
+
+    fun hasDuressVault(): Boolean = synchronized(this) { duressVaultFile.exists() }
+
+    fun isDuressMode(): Boolean = synchronized(this) { mode == VaultMode.Duress }
 
     fun isUnlocked(): Boolean = synchronized(this) { masterKey != null }
 
@@ -28,37 +42,43 @@ class VaultRepository(context: Context) {
     fun createVault(password: CharArray): Result<Unit> = runCatching {
         require(!vaultFile.exists()) { "A vault already exists." }
 
-        val salt = Crypto.randomBytes(Crypto.SALT_BYTES)
-        val kek = Crypto.deriveKey(password, salt)
-        val mk = Crypto.randomBytes(Crypto.KEY_BYTES)
-        try {
-            val wrapped = Crypto.encrypt(kek, mk)
-            val json = JSONObject()
-                .put("v", 1)
-                .put("salt", b64(salt))
-                .put("t", Crypto.ARGON2_ITERATIONS)
-                .put("m", Crypto.ARGON2_MEMORY_KIB)
-                .put("p", Crypto.ARGON2_PARALLELISM)
-                .put("key", b64(wrapped))
-            writeAtomic(vaultFile, json.toString())
-            masterKey = mk
-        } finally {
-            kek.fill(0)
+        val mk = writeVaultFile(vaultFile, password)
+        masterKey?.fill(0)
+        masterKey = mk
+        mode = VaultMode.Normal
+    }
+
+    @Synchronized
+    fun createDuressVault(password: CharArray): Result<Unit> = runCatching {
+        require(vaultFile.exists()) { "Create the main vault first." }
+        require(!duressVaultFile.exists()) { "A duress vault already exists." }
+        require(tryUnlock(vaultFile, password) == null) {
+            "The duress password must differ from the vault password."
         }
+
+        val mk = writeVaultFile(duressVaultFile, password)
+        mk.fill(0)
     }
 
     @Synchronized
     fun unlock(password: CharArray): Result<Unit> = runCatching {
-        val json = JSONObject(vaultFile.readText())
-        val salt = unb64(json.getString("salt"))
-        val kek = Crypto.deriveKey(password, salt)
-        try {
-            val mk = Crypto.decrypt(kek, unb64(json.getString("key")))
+        val normal = tryUnlock(vaultFile, password)
+        if (normal != null) {
             masterKey?.fill(0)
-            masterKey = mk
-        } finally {
-            kek.fill(0)
+            masterKey = normal
+            mode = VaultMode.Normal
+            return@runCatching
         }
+
+        val duress = tryUnlock(duressVaultFile, password)
+        if (duress != null) {
+            masterKey?.fill(0)
+            masterKey = duress
+            mode = VaultMode.Duress
+            return@runCatching
+        }
+
+        throw IllegalArgumentException("Wrong password")
     }
 
     @Synchronized
@@ -76,14 +96,16 @@ class VaultRepository(context: Context) {
     fun lock() {
         masterKey?.fill(0)
         masterKey = null
+        mode = VaultMode.Normal
     }
 
     @Synchronized
     fun loadNotes(): List<Note> {
         val mk = masterKey ?: return emptyList()
-        if (!notesDir.exists()) return emptyList()
+        val dir = activeNotesDir()
+        if (!dir.exists()) return emptyList()
 
-        return notesDir.listFiles { file -> file.extension == "enc" }
+        return dir.listFiles { file -> file.extension == "enc" }
             ?.sortedByDescending { it.lastModified() }
             ?.mapNotNull { file -> readNote(mk, file) }
             ?: emptyList()
@@ -143,7 +165,7 @@ class VaultRepository(context: Context) {
                 .put("key", b64(Crypto.encrypt(mk, noteKey)))
                 .put("data", b64(Crypto.encrypt(noteKey, payload.toByteArray(Charsets.UTF_8))))
 
-            writeAtomic(File(notesDir, "${note.id}.enc"), envelope.toString())
+            writeAtomic(File(activeNotesDir(), "${note.id}.enc"), envelope.toString())
         } finally {
             noteKey.fill(0)
         }
@@ -151,37 +173,45 @@ class VaultRepository(context: Context) {
 
     @Synchronized
     fun deleteNote(note: Note) {
-        val file = File(notesDir, "${note.id}.enc")
-        val tmp = File(notesDir, "${note.id}.enc.tmp")
-        overwriteAndDelete(file)
+        val dir = activeNotesDir()
+        val file = File(dir, "${note.id}.enc")
+        val tmp = File(dir, "${note.id}.enc.tmp")
+        SecureDelete.shred(file)
         tmp.delete()
     }
 
-    /**
-     * Best-effort overwrite before delete. On flash storage the controller may keep
-     * old blocks, so the real guarantee is crypto-shredding: the per-note key lives
-     * inside this file and is overwritten with it.
-     */
-    private fun overwriteAndDelete(file: File) {
-        if (!file.exists()) return
-        val length = file.length()
-        if (length > 0) {
-            repeat(3) {
-                java.io.FileOutputStream(file, false).use { out ->
-                    val buffer = ByteArray(8192)
-                    var remaining = length
-                    while (remaining > 0) {
-                        secureRandom.nextBytes(buffer)
-                        val count = minOf(buffer.size.toLong(), remaining).toInt()
-                        out.write(buffer, 0, count)
-                        remaining -= count
-                    }
-                    out.flush()
-                    out.fd.sync()
-                }
-            }
+    private fun writeVaultFile(target: File, password: CharArray): ByteArray {
+        val salt = Crypto.randomBytes(Crypto.SALT_BYTES)
+        val kek = Crypto.deriveKey(password, salt)
+        val mk = Crypto.randomBytes(Crypto.KEY_BYTES)
+        try {
+            val wrapped = Crypto.encrypt(kek, mk)
+            val json = JSONObject()
+                .put("v", 1)
+                .put("salt", b64(salt))
+                .put("t", Crypto.ARGON2_ITERATIONS)
+                .put("m", Crypto.ARGON2_MEMORY_KIB)
+                .put("p", Crypto.ARGON2_PARALLELISM)
+                .put("key", b64(wrapped))
+            writeAtomic(target, json.toString())
+            return mk
+        } finally {
+            kek.fill(0)
         }
-        file.delete()
+    }
+
+    private fun tryUnlock(file: File, password: CharArray): ByteArray? {
+        if (!file.exists()) return null
+        return runCatching {
+            val json = JSONObject(file.readText())
+            val salt = unb64(json.getString("salt"))
+            val kek = Crypto.deriveKey(password, salt)
+            try {
+                Crypto.decrypt(kek, unb64(json.getString("key")))
+            } finally {
+                kek.fill(0)
+            }
+        }.getOrNull()
     }
 
     private fun writeAtomic(target: File, content: String) {

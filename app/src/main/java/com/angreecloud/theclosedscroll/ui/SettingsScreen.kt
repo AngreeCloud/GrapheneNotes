@@ -52,6 +52,8 @@ fun SettingsScreen(
     onLock: () -> Unit,
     biometricAvailable: Boolean = false,
     onToggleBiometric: (Boolean) -> Unit = {},
+    duressConfigured: Boolean = false,
+    onDuressClick: () -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -222,6 +224,21 @@ fun SettingsScreen(
             )
         }
         SettingRow(
+            title = "Duress password",
+            subtitle = if (duressConfigured) {
+                "Set. Opens a decoy vault."
+            } else {
+                "Not set."
+            },
+            onClick = if (duressConfigured) null else onDuressClick,
+        ) {
+            Icon(
+                Icons.Outlined.Lock,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
+        SettingRow(
             title = "Auto-lock",
             subtitle = autoLockLabel(settings.autoLockMinutes),
             onClick = {
@@ -248,7 +265,7 @@ fun SettingsScreen(
 
         Spacer(Modifier.height(24.dp))
         Text(
-            text = "TheClosedScroll 0.1",
+            text = "GrapheneNotes 0.1",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
