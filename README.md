@@ -13,7 +13,7 @@ No account. No cloud. Nothing to subscribe to.
 
 ## The name
 
-GrapheneNotes is named after **GrapheneOS**, and specifically the duress password incident that made the rounds: a second password that wipes the phone. I wanted that in a notes app, so the duress PIN here erases the real notes and opens a second vault. Unlike a phone wipe, the real PIN is not destroyed — it still opens the now-empty vault.
+GrapheneNotes is named after **GrapheneOS**, and specifically the duress password incident that made the rounds: a second password that wipes the phone. I wanted that in a notes app, so the duress PIN here erases the real notes and unlocks the vault. Unlike a phone wipe, the real PIN is not destroyed — it still opens the now-empty vault.
 
 It's a nod, not an official GrapheneOS app.
 
@@ -36,7 +36,7 @@ It opens with a **4–16 digit PIN** or your fingerprint. You set the PIN on fir
 
 - **PIN unlock** — Argon2id stretches the PIN; the vault key is never stored.
 - **Fingerprint** — optional, through the Android Keystore. The PIN still works as the fallback.
-- **Duress PIN** — no note sharing here. Enter the duress PIN and the real notes are erased; a second vault opens, while your real PIN still opens the empty vault later. Set or replace it from Customise; the app never says whether one is already configured.
+- **Duress PIN** — no note sharing here. Enter the duress PIN and every note is erased; the vault opens empty, and notes written afterwards are readable with your real PIN. Set or replace it from Customise; the app never says whether one is already configured.
 - **Auto-lock** — the vault locks itself after it's been in the background.
 
 <p align="center">
@@ -53,7 +53,7 @@ It opens with a **4–16 digit PIN** or your fingerprint. You set the PIN on fir
 - Folders, a card grid or list, and local search.
 - PIN unlock with Argon2id; notes at rest as AES-256-GCM ciphertext.
 - Optional fingerprint unlock through the Keystore.
-- A duress PIN that erases the real notes and opens a second vault, without destroying the real PIN.
+- A duress PIN that erases the real notes and unlocks the vault, without destroying the real PIN.
 - Change PIN from Customise; only the key wrapping is rewritten, never the notes.
 - Auto-lock after the app has been in the background.
 - Optional update checks, off by default; the app contacts GitHub only when enabled.

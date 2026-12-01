@@ -60,7 +60,7 @@ fun SettingsScreen(
     onToggleBiometric: (Boolean) -> Unit = {},
     onChangePin: () -> Unit = {},
     onDuressClick: () -> Unit = {},
-    appVersion: String = "1.1.0",
+    appVersion: String = "1.2.0",
     update: ReleaseInfo? = null,
 ) {
     val uriHandler = LocalUriHandler.current

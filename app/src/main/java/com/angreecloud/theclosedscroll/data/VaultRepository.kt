@@ -6,8 +6,6 @@ import com.angreecloud.theclosedscroll.model.Note
 import org.json.JSONObject
 import java.io.File
 
-enum class VaultMode { Normal, Duress }
-
 /**
  * File-based vault.
  *
@@ -15,28 +13,20 @@ enum class VaultMode { Normal, Duress }
  * password-derived key. Each note is its own envelope: a random note key wrapped
  * by the master key, plus the note JSON encrypted with that note key.
  *
- * A second optional vault (duress_vault.json + notes_duress/) opens with a duress
- * password and shows a decoy note space. It is a separate master key and directory.
- *
- * Entering the duress PIN erases the normal notes but keeps vault.json, so the
- * real PIN still opens the (empty) vault later.
+ * duress_vault.json holds the same master key wrapped by an optional duress PIN.
+ * Entering the duress PIN shreds every note and then unlocks the same vault, so
+ * notes written afterwards are readable with the real PIN.
  */
 class VaultRepository(context: Context) {
     private val filesDir = context.filesDir
     private val vaultFile = File(filesDir, "vault.json")
     private val duressVaultFile = File(filesDir, "duress_vault.json")
-    private val normalNotesDir = File(filesDir, "notes").apply { mkdirs() }
-    private val duressNotesDir = File(filesDir, "notes_duress").apply { mkdirs() }
+    private val notesDir = File(filesDir, "notes").apply { mkdirs() }
+    private val legacyDuressNotesDir = File(filesDir, "notes_duress")
 
     private var masterKey: ByteArray? = null
-    private var mode = VaultMode.Normal
 
-    private fun activeNotesDir(): File =
-        if (mode == VaultMode.Duress) duressNotesDir else normalNotesDir
-
-    fun hasVault(): Boolean = synchronized(this) { vaultFile.exists() || duressVaultFile.exists() }
-
-    fun isDuressMode(): Boolean = synchronized(this) { mode == VaultMode.Duress }
+    fun hasVault(): Boolean = synchronized(this) { vaultFile.exists() }
 
     fun isUnlocked(): Boolean = synchronized(this) { masterKey != null }
 
@@ -48,32 +38,27 @@ class VaultRepository(context: Context) {
         val mk = writeVaultFile(vaultFile, password)
         masterKey?.fill(0)
         masterKey = mk
-        mode = VaultMode.Normal
     }
 
     @Synchronized
     fun createDuressVault(password: CharArray): Result<Unit> = runCatching {
         require(vaultFile.exists()) { "Create the main vault first." }
+        val mk = masterKey ?: throw IllegalStateException("Unlock the vault first.")
         require(PinPolicy.isValid(String(password))) { "Use 4–16 digits." }
         require(tryUnlock(vaultFile, password) == null) {
             "Choose a duress PIN that differs from your vault PIN."
         }
 
-        // Setting the duress PIN again replaces the old one. Decoy notes were
-        // encrypted with the old key, so they cannot be read with the new one.
-        val mk = writeVaultFile(duressVaultFile, password)
-        wipeDuressNotes()
-        if (mode == VaultMode.Duress) {
-            masterKey?.fill(0)
-            masterKey = mk
-        } else {
-            mk.fill(0)
-        }
+        // Both PINs wrap the same master key, so they open the same vault.
+        writeVaultEnvelope(duressVaultFile, password, mk, version = 2)
+
+        // Notes from the old separate-note-space duress mode are unreachable now.
+        legacyDuressNotesDir.listFiles()?.forEach { file -> SecureDelete.shred(file) }
+        legacyDuressNotesDir.delete()
     }
 
     @Synchronized
     fun changePassword(current: CharArray, newPassword: CharArray): Result<Unit> = runCatching {
-        require(mode == VaultMode.Normal) { "Open your main vault to change its PIN." }
         val mk = masterKey ?: throw IllegalStateException("Unlock the vault first.")
         require(PinPolicy.isValid(String(newPassword))) { "Use 4–16 digits." }
         require(!newPassword.contentEquals(current)) { "Choose a new PIN." }
@@ -98,34 +83,34 @@ class VaultRepository(context: Context) {
         if (normal != null) {
             masterKey?.fill(0)
             masterKey = normal
-            mode = VaultMode.Normal
             return@runCatching
         }
 
         val duress = tryUnlock(duressVaultFile, password)
         if (duress != null) {
-            // The duress PIN erases the real notes but leaves vault.json intact,
-            // so the real PIN still opens the (now empty) vault later.
-            wipeNormalNotes()
+            if (!hasCurrentDuressFormat()) {
+                // 1.1.0 stored a separate key that cannot open this vault. The
+                // duress PIN has to be set again from the real vault.
+                duress.fill(0)
+                throw IllegalArgumentException("Duress PIN needs to be set again")
+            }
+            wipeNotes()
             masterKey?.fill(0)
             masterKey = duress
-            mode = VaultMode.Duress
             return@runCatching
         }
 
         throw IllegalArgumentException("Wrong PIN")
     }
 
-    private fun wipeNormalNotes() {
-        normalNotesDir.listFiles()?.forEach { file -> SecureDelete.shred(file) }
-        normalNotesDir.delete()
-        File(filesDir, "vault.json.tmp").delete()
-    }
+    private fun hasCurrentDuressFormat(): Boolean = runCatching {
+        JSONObject(duressVaultFile.readText()).optInt("v", 1) >= 2
+    }.getOrDefault(false)
 
-    private fun wipeDuressNotes() {
-        duressNotesDir.listFiles()?.forEach { file -> SecureDelete.shred(file) }
-        duressNotesDir.delete()
-        duressNotesDir.mkdirs()
+    private fun wipeNotes() {
+        notesDir.listFiles()?.forEach { file -> SecureDelete.shred(file) }
+        notesDir.delete()
+        File(filesDir, "vault.json.tmp").delete()
     }
 
     @Synchronized
@@ -143,16 +128,14 @@ class VaultRepository(context: Context) {
     fun lock() {
         masterKey?.fill(0)
         masterKey = null
-        mode = VaultMode.Normal
     }
 
     @Synchronized
     fun loadNotes(): List<Note> {
         val mk = masterKey ?: return emptyList()
-        val dir = activeNotesDir()
-        if (!dir.exists()) return emptyList()
+        if (!notesDir.exists()) return emptyList()
 
-        return dir.listFiles { file -> file.extension == "enc" }
+        return notesDir.listFiles { file -> file.extension == "enc" }
             ?.sortedByDescending { it.lastModified() }
             ?.mapNotNull { file -> readNote(mk, file) }
             ?: emptyList()
@@ -212,7 +195,7 @@ class VaultRepository(context: Context) {
                 .put("key", b64(Crypto.encrypt(mk, noteKey)))
                 .put("data", b64(Crypto.encrypt(noteKey, payload.toByteArray(Charsets.UTF_8))))
 
-            writeAtomic(File(activeNotesDir(), "${note.id}.enc"), envelope.toString())
+            writeAtomic(File(notesDir, "${note.id}.enc"), envelope.toString())
         } finally {
             noteKey.fill(0)
         }
@@ -220,9 +203,8 @@ class VaultRepository(context: Context) {
 
     @Synchronized
     fun deleteNote(note: Note) {
-        val dir = activeNotesDir()
-        val file = File(dir, "${note.id}.enc")
-        val tmp = File(dir, "${note.id}.enc.tmp")
+        val file = File(notesDir, "${note.id}.enc")
+        val tmp = File(notesDir, "${note.id}.enc.tmp")
         SecureDelete.shred(file)
         tmp.delete()
     }
@@ -233,13 +215,18 @@ class VaultRepository(context: Context) {
         return mk
     }
 
-    private fun writeVaultEnvelope(target: File, password: CharArray, mk: ByteArray) {
+    private fun writeVaultEnvelope(
+        target: File,
+        password: CharArray,
+        mk: ByteArray,
+        version: Int = 1,
+    ) {
         val salt = Crypto.randomBytes(Crypto.SALT_BYTES)
         val kek = Crypto.deriveKey(password, salt)
         try {
             val wrapped = Crypto.encrypt(kek, mk)
             val json = JSONObject()
-                .put("v", 1)
+                .put("v", version)
                 .put("salt", b64(salt))
                 .put("t", Crypto.ARGON2_ITERATIONS)
                 .put("m", Crypto.ARGON2_MEMORY_KIB)
