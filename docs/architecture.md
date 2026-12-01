@@ -4,7 +4,7 @@ How the current build actually works. The product brief and early sketches live 
 
 ## Name
 
-The name is a nod to GrapheneOS and its duress password feature — a second password that wipes the real data and leaves a decoy. GrapheneNotes is not affiliated with the GrapheneOS project.
+The name is a nod to GrapheneOS and its duress password feature — a second password that wipes the real data. GrapheneNotes is not affiliated with the GrapheneOS project.
 
 ## Stack
 
@@ -44,9 +44,9 @@ app/src/main/java/com/angreecloud/theclosedscroll/
 ## Vault files
 
 - `files/vault.json` — version, salt, Argon2 parameters, one wrapped master key.
-- `files/duress_vault.json` — the same shape, for the decoy vault.
+- `files/duress_vault.json` — the same shape, for the second vault.
 - `files/notes/<id>.enc` — `{ v, key, data }`; `key` is the note key wrapped by the master key, `data` is the note JSON encrypted with that note key.
-- `files/notes_duress/` — notes for the decoy vault.
+- `files/notes_duress/` — notes for the second vault.
 - `files/biometric.json` — IV + master key encrypted by the Keystore key.
 - `shared_prefs/tcs_settings.xml` — theme, font, layout, auto-lock, telemetry, biometric flag.
 
@@ -62,10 +62,10 @@ app/src/main/java/com/angreecloud/theclosedscroll/
 ## Unlock and duress
 
 - The normal PIN unlocks `vault.json` and uses `notes/`.
-- The duress PIN is checked against `duress_vault.json`. On a match it shreds every file in `notes/`, then unlocks the decoy `notes_duress/`.
+- The duress PIN is checked against `duress_vault.json`. On a match it shreds every file in `notes/`, then unlocks `notes_duress/`.
 - `vault.json` and the biometric envelope are left intact, so the real PIN still opens the real vault (now empty) and fingerprint unlock keeps working. Only the note content is erased.
 - `hasVault()` is true if either vault exists, so the app never falls back to setup after a duress unlock.
-- The duress PIN must differ from the real PIN. Setting it again overwrites the previous duress vault and clears the old decoy notes; Customise does not reveal whether one is configured.
+- The duress PIN must differ from the real PIN. Setting it again overwrites the previous duress vault and clears the old duress notes; Customise does not reveal whether one is configured.
 - The note erase is irreversible; the real PIN is not.
 - Changing the real PIN requires the current PIN and re-wraps the same master key with a new salt. Notes, the duress vault, and biometrics are unaffected. The new PIN must also differ from the duress PIN.
 - New PINs are 4–16 digits. The unlock screen accepts legacy text passwords from earlier builds behind a fallback link.
@@ -99,7 +99,7 @@ app/src/main/java/com/angreecloud/theclosedscroll/
 ## Testing
 
 - `SecureDeleteTest` covers overwrite length/content, shred deletion, missing files, and zero-pass behaviour (4 tests).
-- Emulator flows exercised: vault setup, PIN unlock, biometric unlock, duress panic wipe and decoy, table persistence, search, deletion, auto-lock, settings persistence, and theme switching.
+- Emulator flows exercised: vault setup, PIN unlock, biometric unlock, duress wipe and second vault, table persistence, search, deletion, auto-lock, settings persistence, and theme switching.
 - CI runs the unit tests and a debug build on every pull request and on `main`. When a pull request only changes documentation (`*.md`, `docs/`, `screenshots/`, `LICENSE`, or issue templates), it still reports a green `test` check but skips the Gradle steps.
 
 ## Build
