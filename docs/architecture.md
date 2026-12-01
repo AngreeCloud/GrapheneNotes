@@ -2,6 +2,10 @@
 
 How the current build actually works. The product brief and early sketches live in the repository history; this document tracks the implemented system.
 
+## Name
+
+The name is a nod to GrapheneOS and its duress password feature — a second password that wipes the real data and leaves a decoy. GrapheneNotes is not affiliated with the GrapheneOS project.
+
 ## Stack
 
 - Kotlin, Jetpack Compose, Material 3
