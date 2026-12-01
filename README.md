@@ -57,7 +57,7 @@ It opens with a **PIN** or your fingerprint. You set the PIN on first launch, in
 - Auto-lock after the app has been in the background.
 - Optional update checks, off by default; the app contacts GitHub only when enabled.
 - A table block alongside the rich text, encrypted with the note.
-- Secure delete: best-effort overwrite, with the per-note key destroyed along with the file.
+- Secure delete: best-effort overwrite, with the per-note key destroyed along with the file. Delete from the editor's trash button or by long-pressing a note.
 - Themes: Dark, Light, Parchment, Slate, and Graphite & Amber; four typefaces; grid or list.
 
 ## What it doesn't do

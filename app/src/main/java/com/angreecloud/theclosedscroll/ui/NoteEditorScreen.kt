@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -69,6 +70,7 @@ fun NoteEditorScreen(
     fontFamily: FontFamily = FontFamily.Serif,
     onBack: () -> Unit,
     onChange: (Note) -> Unit,
+    onDeleteRequest: () -> Unit,
 ) {
     val richTextState = rememberRichTextState()
     var title by remember(note.id) { mutableStateOf(note.title) }
@@ -172,6 +174,16 @@ fun NoteEditorScreen(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            IconButton(onClick = {
+                push()
+                onDeleteRequest()
+            }) {
+                Icon(
+                    Icons.Outlined.DeleteOutline,
+                    contentDescription = "Delete note",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
 
         Spacer(Modifier.height(8.dp))
