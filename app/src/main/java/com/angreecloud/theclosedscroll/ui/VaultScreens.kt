@@ -81,15 +81,15 @@ fun VaultSetupScreen(
     }
 
     VaultAuthLayout(
-        title = "Create your vault",
-        subtitle = "Your password unlocks a random key. It is never stored.",
+        title = "Set your PIN",
+        subtitle = "Choose a PIN you can remember. Set it up here, in the app — don't store it in a password manager.",
     ) {
-        PasswordField(value = password, onValueChange = { password = it }, label = "Password")
+        PasswordField(value = password, onValueChange = { password = it }, label = "PIN")
         Spacer(Modifier.height(12.dp))
-        PasswordField(value = confirm, onValueChange = { confirm = it }, label = "Confirm password")
+        PasswordField(value = confirm, onValueChange = { confirm = it }, label = "Confirm PIN")
         ErrorText(error)
         Spacer(Modifier.height(20.dp))
-        AuthButton(text = "Create vault", busy = busy, onClick = ::submit)
+        AuthButton(text = "Set PIN", busy = busy, onClick = ::submit)
     }
 }
 
@@ -124,9 +124,9 @@ fun VaultUnlockScreen(
 
     VaultAuthLayout(
         title = "Vault locked",
-        subtitle = "Enter your password to open it.",
+        subtitle = "Enter your PIN to open it.",
     ) {
-        PasswordField(value = password, onValueChange = { password = it }, label = "Password")
+        PasswordField(value = password, onValueChange = { password = it }, label = "PIN")
         ErrorText(error)
         Spacer(Modifier.height(20.dp))
         AuthButton(text = "Unlock", busy = busy, onClick = ::submit)
