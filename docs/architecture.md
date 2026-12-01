@@ -4,7 +4,7 @@ How the current build actually works. The product brief and early sketches live 
 
 ## Name
 
-The name is a nod to GrapheneOS and its duress password feature — a second password that wipes the real data. GrapheneNotes is not affiliated with the GrapheneOS project.
+The name is a nod to GrapheneOS and its duress password feature — a second password that wipes the data. GrapheneNotes is not affiliated with the GrapheneOS project.
 
 ## Stack
 
