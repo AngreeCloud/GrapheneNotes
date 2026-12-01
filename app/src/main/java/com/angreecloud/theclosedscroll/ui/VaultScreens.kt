@@ -170,7 +170,7 @@ private fun VaultAuthLayout(
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
-            text = "TheClosedScroll",
+            text = "GrapheneNotes",
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onBackground,
         )

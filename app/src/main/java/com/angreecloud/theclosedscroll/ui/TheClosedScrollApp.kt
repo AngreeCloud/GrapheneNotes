@@ -28,7 +28,6 @@ import com.angreecloud.theclosedscroll.data.SettingsRepository
 import com.angreecloud.theclosedscroll.data.VaultRepository
 import com.angreecloud.theclosedscroll.model.Folder
 import com.angreecloud.theclosedscroll.model.Note
-import com.angreecloud.theclosedscroll.model.sampleFolders
 import com.angreecloud.theclosedscroll.ui.theme.TheClosedScrollTheme
 import com.angreecloud.theclosedscroll.ui.theme.family
 import kotlinx.coroutines.Dispatchers
@@ -60,6 +59,8 @@ fun TheClosedScrollApp() {
     var biometricSupported by remember { mutableStateOf(false) }
     var biometricAvailable by remember { mutableStateOf(false) }
     var biometricMessage by remember { mutableStateOf<String?>(null) }
+    var showDuressDialog by remember { mutableStateOf(false) }
+    var duressConfigured by remember { mutableStateOf(repository.hasDuressVault()) }
     val lifecycleOwner = LocalLifecycleOwner.current
 
     LaunchedEffect(Unit) {
@@ -71,7 +72,7 @@ fun TheClosedScrollApp() {
     }
 
     fun promptInfo(negative: String) = BiometricPrompt.PromptInfo.Builder()
-        .setTitle("TheClosedScroll")
+        .setTitle("GrapheneNotes")
         .setSubtitle("Confirm it's you")
         .setNegativeButtonText(negative)
         .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
@@ -267,6 +268,19 @@ fun TheClosedScrollApp() {
                 },
                 biometricAvailable = biometricSupported,
                 onToggleBiometric = { enabled -> setBiometric(enabled) },
+                duressConfigured = duressConfigured,
+                onOpenDuress = { showDuressDialog = true },
+            )
+        }
+
+        if (showDuressDialog) {
+            DuressPasswordDialog(
+                onDismiss = { showDuressDialog = false },
+                onSet = { password ->
+                    repository.createDuressVault(password).also { result ->
+                        if (result.isSuccess) duressConfigured = true
+                    }
+                },
             )
         }
     }
@@ -282,16 +296,23 @@ private fun NotesApp(
     onLock: () -> Unit,
     biometricAvailable: Boolean,
     onToggleBiometric: (Boolean) -> Unit,
+    duressConfigured: Boolean,
+    onOpenDuress: () -> Unit,
 ) {
     var screen by remember { mutableStateOf<AppScreen>(AppScreen.Home) }
     var filter by remember { mutableStateOf("All") }
     var query by remember { mutableStateOf("") }
-    var folders by remember { mutableStateOf(sampleFolders) }
+    var createdFolders by remember { mutableStateOf(setOf<String>()) }
     var pendingDelete by remember { mutableStateOf<Note?>(null) }
 
     BackHandler(enabled = screen != AppScreen.Home) {
         screen = AppScreen.Home
     }
+
+    val folderCounts = notes.groupingBy { it.folder }.eachCount()
+    val folders = (folderCounts.keys + createdFolders)
+        .sorted()
+        .map { Folder(it, folderCounts[it] ?: 0) }
 
     fun save(updated: Note) {
         val index = notes.indexOfFirst { it.id == updated.id }
@@ -332,7 +353,7 @@ private fun NotesApp(
                 filter = it
                 screen = AppScreen.Home
             },
-            onCreate = { folders = folders + Folder(it, 0) },
+            onCreate = { createdFolders = createdFolders + it },
         )
 
         AppScreen.Settings -> SettingsScreen(
@@ -342,6 +363,8 @@ private fun NotesApp(
             onLock = onLock,
             biometricAvailable = biometricAvailable,
             onToggleBiometric = onToggleBiometric,
+            duressConfigured = duressConfigured,
+            onDuressClick = onOpenDuress,
         )
 
         is AppScreen.Editor -> {
