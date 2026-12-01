@@ -13,7 +13,7 @@ No account. No cloud. Nothing to subscribe to.
 
 ## The name
 
-GrapheneNotes is named after **GrapheneOS**, and specifically the duress password incident that made the rounds: a second password that wipes the phone and leaves a decoy behind. I wanted that in a notes app, so the duress PIN here does the same thing — it shreds the real vault and opens a decoy.
+GrapheneNotes is named after **GrapheneOS**, and specifically the duress password incident that made the rounds: a second password that wipes the phone. I wanted that in a notes app, so the duress PIN here does the same thing — it shreds the real vault and opens a decoy.
 
 It's a nod, not an official GrapheneOS app.
 
@@ -39,7 +39,11 @@ It opens with a **PIN** or your fingerprint. You set the PIN on first launch, in
 - **Auto-lock** — the vault locks itself after it's been in the background.
 
 <p align="center">
-  <a href="docs/architecture.md"><b>Architecture &amp; build</b></a>
+  <a href="docs/architecture.md"><b>Architecture &amp; build</b></a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="PRIVACY.md">Privacy</a> ·
+  <a href="THIRD_PARTY.md">Third-party</a> ·
+  <a href="LICENSE">MIT</a>
 </p>
 
 ## What it does
@@ -50,6 +54,7 @@ It opens with a **PIN** or your fingerprint. You set the PIN on first launch, in
 - Optional fingerprint unlock through the Keystore.
 - A duress PIN that wipes the real vault and opens a decoy.
 - Auto-lock after the app has been in the background.
+- Optional update checks, off by default; the app contacts GitHub only when enabled.
 - A table block alongside the rich text, encrypted with the note.
 - Secure delete: best-effort overwrite, with the per-note key destroyed along with the file.
 - Themes: Dark, Light, Parchment, Slate, and Graphite & Amber; four typefaces; grid or list.
@@ -57,7 +62,12 @@ It opens with a **PIN** or your fingerprint. You set the PIN on first launch, in
 ## What it doesn't do
 
 - No account, no cloud, no sync.
-- No telemetry, no analytics, no network permission.
+- No telemetry, no analytics, no advertising.
+- No network access unless you turn on update checks.
+
+## Contact
+
+[angreecloud@proton.me](mailto:angreecloud@proton.me)
 
 ---
 

@@ -1,0 +1,46 @@
+name: Idea or feature request
+description: Propose a feature, change, or new direction.
+title: "[Idea]: "
+labels: ["idea"]
+body:
+  - type: input
+    id: summary
+    attributes:
+      label: One-line summary
+      placeholder: A short name for the idea
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the friction or use case, not just the implementation.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What do you have in mind?
+      description: Sketches, alternatives, and trade-offs are welcome.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Privacy and security
+        - Writing and editor
+        - Organisation and search
+        - Customisation
+        - Sync (future)
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing ideas and issues.
+          required: true

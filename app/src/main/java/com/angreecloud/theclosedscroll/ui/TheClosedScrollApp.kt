@@ -6,6 +6,8 @@ import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.angreecloud.theclosedscroll.data.BiometricVault
+import com.angreecloud.theclosedscroll.data.ReleaseInfo
+import com.angreecloud.theclosedscroll.data.UpdateChecker
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -61,6 +63,12 @@ fun TheClosedScrollApp() {
     var biometricMessage by remember { mutableStateOf<String?>(null) }
     var showDuressDialog by remember { mutableStateOf(false) }
     var duressConfigured by remember { mutableStateOf(repository.hasDuressVault()) }
+    var update by remember { mutableStateOf<ReleaseInfo?>(null) }
+    val appVersion = remember {
+        runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        }.getOrNull() ?: "0.1.0"
+    }
     val lifecycleOwner = LocalLifecycleOwner.current
 
     LaunchedEffect(Unit) {
@@ -197,6 +205,17 @@ fun TheClosedScrollApp() {
         prompt.authenticate(promptInfo("Cancel"), BiometricPrompt.CryptoObject(cipher))
     }
 
+    LaunchedEffect(settings.checkForUpdates, settings.preReleaseNotifications) {
+        if (!settings.checkForUpdates) {
+            update = null
+            return@LaunchedEffect
+        }
+        val release = withContext(Dispatchers.IO) {
+            UpdateChecker.latest(settings.preReleaseNotifications)
+        }
+        update = release?.takeIf { UpdateChecker.isNewer(it.version, appVersion) }
+    }
+
     DisposableEffect(lifecycleOwner, screen, settings.autoLockMinutes) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
@@ -270,6 +289,8 @@ fun TheClosedScrollApp() {
                 onToggleBiometric = { enabled -> setBiometric(enabled) },
                 duressConfigured = duressConfigured,
                 onOpenDuress = { showDuressDialog = true },
+                appVersion = appVersion,
+                update = update,
             )
         }
 
@@ -298,6 +319,8 @@ private fun NotesApp(
     onToggleBiometric: (Boolean) -> Unit,
     duressConfigured: Boolean,
     onOpenDuress: () -> Unit,
+    appVersion: String,
+    update: ReleaseInfo?,
 ) {
     var screen by remember { mutableStateOf<AppScreen>(AppScreen.Home) }
     var filter by remember { mutableStateOf("All") }
@@ -365,6 +388,8 @@ private fun NotesApp(
             onToggleBiometric = onToggleBiometric,
             duressConfigured = duressConfigured,
             onDuressClick = onOpenDuress,
+            appVersion = appVersion,
+            update = update,
         )
 
         is AppScreen.Editor -> {
