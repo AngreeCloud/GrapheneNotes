@@ -67,7 +67,7 @@ fun TheClosedScrollApp() {
     val appVersion = remember {
         runCatching {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
-        }.getOrNull() ?: "0.1.0"
+        }.getOrNull() ?: "1.0.0"
     }
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -402,6 +402,7 @@ private fun NotesApp(
                     fontFamily = settings.font.family,
                     onBack = { screen = AppScreen.Home },
                     onChange = { save(it) },
+                    onDeleteRequest = { pendingDelete = note },
                 )
             }
         }
@@ -416,6 +417,10 @@ private fun NotesApp(
             },
             confirmButton = {
                 TextButton(onClick = {
+                    val open = screen
+                    if (open is AppScreen.Editor && open.noteId == note.id) {
+                        screen = AppScreen.Home
+                    }
                     notes.remove(note)
                     onDelete(note)
                     pendingDelete = null

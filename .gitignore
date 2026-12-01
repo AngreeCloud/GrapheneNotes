@@ -8,6 +8,11 @@ design/logos3/*
 !design/logos3/banner-sticky.png
 !design/logos3/banner-sticky.svg
 
+# Release signing (never commit)
+keystore.properties
+keystore/*.jks
+keystore/*.keystore
+
 # Android build output
 local.properties
 .gradle/

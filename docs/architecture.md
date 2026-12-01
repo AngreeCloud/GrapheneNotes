@@ -106,6 +106,11 @@ export ANDROID_HOME=$HOME/Android/Sdk
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
+Release builds use `:app:assembleRelease` and are signed with the keystore
+described by `keystore.properties` (both are git-ignored and must be backed up
+separately). Without that file the release variant stays unsigned, which is fine
+for CI but not for publishing.
+
 `local.properties` points at the local SDK and is not committed.
 
 ## Known limits
