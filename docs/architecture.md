@@ -71,6 +71,7 @@ app/src/main/java/com/angreecloud/theclosedscroll/
 
 - Update checks are off by default in Customise.
 - When enabled, `UpdateChecker` calls the GitHub Releases API: `/releases/latest` for stable releases, or `/releases` when pre-releases are allowed.
+- The check runs once the vault is unlocked, and again whenever the app returns to the foreground, at most once every five minutes (`UpdateCheckSchedule`). It never runs while the vault is locked.
 - No note content or identifiers are sent; GitHub receives standard request metadata.
 - If a release is newer than the installed version, Customise shows an **App Update** card that links to the release.
 - The `INTERNET` permission exists only for this opt-in feature.
